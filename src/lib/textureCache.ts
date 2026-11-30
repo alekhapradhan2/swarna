@@ -15,7 +15,7 @@ interface CachedTextureEntry {
 class FilmTextureCache {
   private cache = new Map<string, CachedTextureEntry>();
   private inflight = new Map<string, Promise<CachedTextureEntry>>();
-  private maxEntries = 34;
+  private maxEntries = 90;
 
   setMaxEntries(limit: number) {
     this.maxEntries = Math.max(16, limit);

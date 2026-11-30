@@ -1,17 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Feather,
   Maximize2,
   RotateCcw,
   Shuffle,
   Sparkles,
-  X,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import type { PhotoItem } from "@/config/photos";
@@ -51,18 +49,16 @@ export function FilmOverlayUI({
   onJumpToScene,
   onReplay,
 }: FilmOverlayUIProps) {
-  const [letterOpen, setLetterOpen] = useState(false);
-
-  // Synced quote indices for multi-beat scenes
+  // Synced note lines across scrolling scenes
   const tunnelQuoteIdx = Math.min(
     siteConfig.scene03.quotes.length - 1,
-    Math.max(0, Math.floor((filmProgress - 1.5) * 2.2))
+    Math.max(0, Math.floor((filmProgress - 1.5) * 2.8))
   );
   const tunnelQuote = siteConfig.scene03.quotes[tunnelQuoteIdx];
 
   const journeyBeatIdx = Math.min(
     siteConfig.scene06.beats.length - 1,
-    Math.max(0, Math.floor((filmProgress - 4.4) * 2.9))
+    Math.max(0, Math.floor((filmProgress - 4.4) * 3.6))
   );
   const currentBeat = siteConfig.scene06.beats[journeyBeatIdx];
 
@@ -146,37 +142,95 @@ export function FilmOverlayUI({
       {/* SCENES 02 - 07 CINEMATIC HUD (Visible after Enter) */}
       {entered && (
         <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-end px-5 py-7 sm:px-10 sm:py-9">
-          {/* Centered "Love You ❤️" glowing inside the heart constellation (Scene 07) */}
+          {/* Animated "Love You ❤️" emerging inside the heart constellation (Scene 07) */}
           <AnimatePresence>
             {activeScene === 6 && (
               <motion.div
                 key="heart-center-love"
-                initial={{ opacity: 0, scale: 0.85 }}
-                animate={{
-                  opacity: 1,
-                  scale: [1, 1.05, 1],
-                }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
-                transition={{
-                  opacity: { duration: 1.0, ease: EASE_CINEMATIC },
-                  scale: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
-                }}
+                transition={{ duration: 0.6 }}
                 className="pointer-events-none fixed inset-x-0 top-[29%] z-20 flex -translate-y-1/2 flex-col items-center justify-center text-center sm:top-[31%]"
               >
-                <div className="relative px-6 py-3">
-                  <div
+                <div className="relative flex items-center justify-center px-8 py-4">
+                  {/* Expanding starburst rose-champagne aura */}
+                  <motion.div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(216,154,167,0.32)_0%,transparent_72%)] blur-xl"
+                    initial={{ scale: 0.15, opacity: 0 }}
+                    animate={{
+                      scale: [0.25, 1.25, 1.0, 1.12, 1.0],
+                      opacity: [0, 0.85, 0.45, 0.7, 0.45],
+                    }}
+                    transition={{
+                      duration: 3.6,
+                      repeat: Infinity,
+                      repeatType: "mirror",
+                      ease: "easeInOut",
+                    }}
+                    className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(243,198,207,0.45)_0%,rgba(216,154,167,0.22)_45%,transparent_72%)] blur-xl"
                   />
-                  <p className="relative font-serif text-3xl font-light italic tracking-wide text-[#faf4f0] drop-shadow-[0_4px_24px_rgba(243,198,207,0.65)] sm:text-5xl">
-                    Love You <span className="not-italic">❤️</span>
-                  </p>
+
+                  {/* Animated blur-to-focus & letter-spacing condensation */}
+                  <motion.div
+                    initial={{
+                      opacity: 0,
+                      y: 22,
+                      scale: 0.72,
+                      letterSpacing: "0.28em",
+                      filter: "blur(10px)",
+                    }}
+                    animate={{
+                      opacity: 1,
+                      y: [0, -4, 0],
+                      scale: 1,
+                      letterSpacing: "0.04em",
+                      filter: "blur(0px)",
+                    }}
+                    transition={{
+                      opacity: { duration: 1.0, delay: 0.15, ease: EASE_CINEMATIC },
+                      scale: { duration: 1.1, delay: 0.15, ease: EASE_CINEMATIC },
+                      letterSpacing: {
+                        duration: 1.25,
+                        delay: 0.15,
+                        ease: EASE_CINEMATIC,
+                      },
+                      filter: { duration: 1.0, delay: 0.15, ease: EASE_CINEMATIC },
+                      y: {
+                        duration: 3.4,
+                        delay: 1.2,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      },
+                    }}
+                    className="relative flex items-center gap-2.5 font-serif text-3xl font-light italic text-[#faf4f0] drop-shadow-[0_4px_26px_rgba(243,198,207,0.75)] sm:text-5xl"
+                  >
+                    <span>Love You</span>
+                    {/* Animated double-heartbeat ❤️ */}
+                    <motion.span
+                      initial={{ scale: 0, rotate: -18 }}
+                      animate={{
+                        scale: [0, 1.38, 0.92, 1.22, 1, 1.18, 1, 1.12, 1],
+                        rotate: [0, 8, -4, 4, 0],
+                      }}
+                      transition={{
+                        duration: 2.6,
+                        delay: 0.45,
+                        repeat: Infinity,
+                        repeatDelay: 0.8,
+                        ease: "easeInOut",
+                      }}
+                      className="inline-block not-italic"
+                    >
+                      ❤️
+                    </motion.span>
+                  </motion.div>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Bottom Poetic Quotes & Interactive Controls */}
+          {/* Bottom Poetic Note Lines & Interactive Controls */}
           <div className="flex flex-col items-center gap-3 text-center">
             {/* Live hovered photo quote whisper */}
             <AnimatePresence>
@@ -226,16 +280,16 @@ export function FilmOverlayUI({
               {activeScene === 2 && (
                 <motion.div
                   key={`hud-s3-${tunnelQuoteIdx}`}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
+                  initial={{ opacity: 0, y: 18, filter: "blur(4px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
                   transition={{ duration: 0.65, ease: EASE_CINEMATIC }}
                   className="max-w-xl rounded-2xl border border-[#ead3b1]/18 bg-[#0b0309]/65 px-6 py-4 backdrop-blur-md"
                 >
-                  <p className="text-[10px] tracking-[0.28em] text-[#ead3b1]/80 uppercase">
-                    {siteConfig.scene03.heading}
+                  <p className="font-script text-lg text-[#ead3b1]">
+                    {siteConfig.scene03.heading},
                   </p>
-                  <h2 className="mt-1.5 font-serif text-xl leading-snug font-light italic text-[#faf4f0] sm:text-3xl">
+                  <h2 className="mt-1 font-serif text-xl leading-snug font-light italic text-[#faf4f0] sm:text-2xl">
                     &ldquo;{tunnelQuote}&rdquo;
                   </h2>
                 </motion.div>
@@ -250,7 +304,7 @@ export function FilmOverlayUI({
                   transition={{ duration: 0.7, ease: EASE_CINEMATIC }}
                   className="pointer-events-auto flex max-w-xl flex-col items-center gap-2.5 rounded-2xl border border-[#ead3b1]/18 bg-[#0b0309]/68 px-6 py-4 backdrop-blur-md"
                 >
-                  <h2 className="font-serif text-xl font-light italic text-[#faf4f0] sm:text-3xl">
+                  <h2 className="font-serif text-lg leading-relaxed font-light italic text-[#faf4f0] sm:text-2xl">
                     &ldquo;{siteConfig.scene04.heading}&rdquo;
                   </h2>
                   <div className="flex flex-wrap items-center justify-center gap-3">
@@ -320,9 +374,9 @@ export function FilmOverlayUI({
               {activeScene === 5 && currentBeat && (
                 <motion.div
                   key={`hud-s6-${journeyBeatIdx}`}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
+                  initial={{ opacity: 0, y: 18, filter: "blur(5px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
                   transition={{ duration: 0.65, ease: EASE_CINEMATIC }}
                   className="max-w-xl rounded-2xl border border-[#ead3b1]/20 bg-[#0b0309]/68 px-6 py-4 backdrop-blur-md"
                 >
@@ -365,15 +419,6 @@ export function FilmOverlayUI({
                   </p>
 
                   <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setLetterOpen(true)}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#f3c6cf]/40 bg-[#240c1a]/80 px-5 py-2.5 text-[11px] tracking-[0.24em] text-[#f3c6cf] uppercase transition-colors hover:border-[#f3c6cf]/80"
-                    >
-                      <Feather className="h-3.5 w-3.5" />
-                      <span>{siteConfig.scene07.letterOpenCta}</span>
-                    </button>
-
                     <MagneticButton onClick={onReplay} className="px-6 py-2.5">
                       <RotateCcw className="h-3.5 w-3.5 text-[#ead3b1]" />
                       <span>{siteConfig.scene07.cta}</span>
@@ -385,59 +430,6 @@ export function FilmOverlayUI({
           </div>
         </div>
       )}
-
-      {/* Quiet Letter Modal accessible from Scene 07 */}
-      <AnimatePresence>
-        {letterOpen && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="A quiet letter for Swarna"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLetterOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#070206]/88 px-5 py-8 backdrop-blur-xl"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 18 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 10 }}
-              transition={{ duration: 0.45, ease: EASE_CINEMATIC }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg rounded-2xl border border-[#ead3b1]/35 bg-gradient-to-b from-[#250e1b] to-[#12050d] p-7 shadow-[0_30px_90px_rgba(0,0,0,0.85)] sm:p-10"
-            >
-              <button
-                type="button"
-                onClick={() => setLetterOpen(false)}
-                aria-label="Close note"
-                className="absolute top-4 right-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#ead3b1]/25 bg-[#1b0813] text-[#faf4f0]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-
-              <p className="font-script text-2xl text-[#f3c6cf]">
-                {siteConfig.scene07.letterSalutation}
-              </p>
-
-              <div className="mt-5 space-y-4">
-                {siteConfig.scene07.letterParagraphs.map((line, idx) => (
-                  <p
-                    key={idx}
-                    className="font-serif text-lg leading-relaxed font-light text-[#faf4f0]/90"
-                  >
-                    {line}
-                  </p>
-                ))}
-              </div>
-
-              <p className="mt-7 whitespace-pre-line border-t border-[#ead3b1]/15 pt-5 font-script text-2xl text-[#ead3b1]">
-                {siteConfig.scene07.signature}
-              </p>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   );
 }

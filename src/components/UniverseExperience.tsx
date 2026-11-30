@@ -32,8 +32,6 @@ const UniverseFilmScene = dynamic(
   }
 );
 
-const CAST_SIZE = 28;
-
 function buildCast(pool: PhotoItem[]): PhotoItem[] {
   const lead: PhotoItem = {
     id: "lead-smile",
@@ -44,9 +42,8 @@ function buildCast(pool: PhotoItem[]): PhotoItem[] {
     aspect: "tall",
     position: { x: 0, y: 0, z: 0 },
   };
-  const rest = pool
-    .filter((p) => p.src !== lead.src)
-    .slice(0, CAST_SIZE - 1);
+  // Include all photos from the gallery alongside the lead smile photo
+  const rest = pool.filter((p) => p.src !== lead.src);
   return [lead, ...rest];
 }
 

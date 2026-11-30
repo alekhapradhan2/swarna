@@ -105,11 +105,11 @@ export default function UniverseFilmScene({
   };
 
   useEffect(() => {
-    filmTextureCache.setMaxEntries(isMobile ? 30 : 36);
+    filmTextureCache.setMaxEntries(90);
     return () => {
       filmTextureCache.disposeAll();
     };
-  }, [isMobile]);
+  }, []);
 
   return (
     <Canvas

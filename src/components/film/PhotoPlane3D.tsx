@@ -112,23 +112,36 @@ export function PhotoPlane3D({
 
   useEffect(() => {
     let cancelled = false;
-    const maxDim = isMobile ? 768 : 1024;
+    const maxDim = isMobile ? 512 : 768;
 
-    filmTextureCache
-      .load(src, maxDim)
-      .then((entry) => {
-        if (cancelled) return;
-        setAspectRatio(entry.aspectRatio);
-        setLoadedTexture(entry.texture);
-      })
-      .catch(() => {
-        // Ignore single broken file without crashing the 3D film
-      });
+    const loadTex = () => {
+      if (cancelled) return;
+      filmTextureCache
+        .load(src, maxDim)
+        .then((entry) => {
+          if (cancelled) return;
+          setAspectRatio(entry.aspectRatio);
+          setLoadedTexture(entry.texture);
+        })
+        .catch(() => {
+          // Ignore single broken file without crashing the 3D film
+        });
+    };
 
+    // Lead photo loads immediately; stagger remaining 77 photos smoothly so UI stays 60fps
+    if (index === 0) {
+      loadTex();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const timer = window.setTimeout(loadTex, Math.min(index * 18, 1600));
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
-  }, [src, isMobile]);
+  }, [src, isMobile, index]);
 
   const shaderUniforms = useMemo(
     () => ({

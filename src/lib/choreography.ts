@@ -84,13 +84,13 @@ function getIntroExplosionPose(
   }
 
   // Remaining photos start hidden behind lead card, then burst outward into 3D space
-  const angle = (idx / Math.max(1, total - 1)) * Math.PI * 2 * 2.1;
-  const radius = (2.1 + seededRandom(idx + 31) * 4.4) * (isMobile ? 0.68 : 1.05);
+  const angle = (idx / Math.max(1, total - 1)) * Math.PI * 2 * 4.2;
+  const radius = (2.0 + seededRandom(idx + 31) * 6.2) * (isMobile ? 0.65 : 1.08);
   const targetX = Math.cos(angle) * radius;
   const targetY =
-    (Math.sin(angle) * radius * 0.65 + (seededRandom(idx + 71) - 0.5) * 2.2) *
-    (isMobile ? 1.15 : 1);
-  const targetZ = -1.2 - seededRandom(idx + 113) * 7.2 + (idx % 3) * 0.85;
+    (Math.sin(angle) * radius * 0.62 + (seededRandom(idx + 71) - 0.5) * 3.0) *
+    (isMobile ? 1.12 : 1);
+  const targetZ = -0.8 - seededRandom(idx + 113) * 11.5 + (idx % 4) * 0.65;
 
   const burst = smoothstep(0.04, 0.95, explosion);
   return {
@@ -100,7 +100,7 @@ function getIntroExplosionPose(
     rx: lerp(0, (seededRandom(idx + 151) - 0.5) * 0.28, burst),
     ry: lerp(0, (seededRandom(idx + 191) - 0.5) * 0.48, burst),
     rz: lerp(0, (seededRandom(idx + 231) - 0.5) * 0.18, burst),
-    scale: lerp(0.18, (0.65 + seededRandom(idx + 271) * 0.45) * (isMobile ? 0.8 : 1), burst),
+    scale: lerp(0.16, (0.5 + seededRandom(idx + 271) * 0.42) * (isMobile ? 0.78 : 0.95), burst),
     opacity: smoothstep(0.02, 0.35, explosion) * 0.95,
     softness: lerp(0.8, 0.08, burst),
     glow: lerp(0.9, 0.25, burst),
@@ -117,20 +117,17 @@ function getTunnelPose(
   time: number,
   isMobile: boolean
 ): CardPose {
-  const angle = idx * 1.12 + time * 0.14;
-  const radius = (isMobile ? 2.9 : 4.1) + (idx % 3) * 0.45;
-  const spacing = 1.28;
-  // Tunnel spans z from +4 down to -32; tunnelProgress sweeps smoothly forward
-  const baseZ = 4.5 - idx * spacing + tunnelProgress * 12.0;
-  // Wrap smoothly so tunnel always feels endless
+  const angle = idx * 0.95 + time * 0.14;
+  const radius = (isMobile ? 2.9 : 4.2) + (idx % 3) * 0.55;
+  const spacing = 0.68;
+  const baseZ = 5.0 - idx * spacing + tunnelProgress * 18.0;
   const span = total * spacing;
   const wrappedZ = ((((baseZ + span * 0.72) % span) + span) % span) - span * 0.72;
 
   const x = Math.cos(angle) * radius;
-  const y = Math.sin(angle) * radius * (isMobile ? 1.15 : 0.82);
+  const y = Math.sin(angle) * radius * (isMobile ? 1.12 : 0.8);
 
-  // Scale & opacity respond smoothly to distance from camera (z ~ 5)
-  const distFade = clamp(1 - Math.abs(wrappedZ - 0) / 19, 0.12, 1);
+  const distFade = clamp(1 - Math.abs(wrappedZ) / 21, 0.08, 1);
 
   return {
     x,
@@ -139,10 +136,10 @@ function getTunnelPose(
     rx: Math.sin(angle) * 0.08,
     ry: -Math.atan2(x, 8) * 0.75,
     rz: Math.cos(angle) * 0.07,
-    scale: (0.76 + (idx % 4) * 0.08) * (isMobile ? 0.82 : 1),
+    scale: (0.62 + (idx % 4) * 0.07) * (isMobile ? 0.8 : 0.95),
     opacity: distFade,
     softness: clamp(Math.abs(wrappedZ) / 22, 0, 0.65),
-    glow: 0.22 + distFade * 0.25,
+    glow: 0.2 + distFade * 0.25,
   };
 }
 
@@ -155,23 +152,26 @@ function getGalaxyPose(
   time: number,
   isMobile: boolean
 ): CardPose {
-  const ring = idx % 3;
-  const ringSpeed = ring === 0 ? 0.09 : ring === 1 ? -0.065 : 0.045;
-  const ringRadius = (ring === 0 ? 4.3 : ring === 1 ? 6.9 : 9.6) * (isMobile ? 0.74 : 1);
-  const angle = (idx / total) * Math.PI * 2 * 1.7 + time * ringSpeed;
-  const elevation = ((idx % 5) - 2) * (isMobile ? 1.05 : 0.9);
+  const ring = idx % 4;
+  const ringSpeed =
+    ring === 0 ? 0.09 : ring === 1 ? -0.065 : ring === 2 ? 0.045 : -0.032;
+  const ringRadius =
+    (ring === 0 ? 3.8 : ring === 1 ? 6.0 : ring === 2 ? 8.4 : 10.8) *
+    (isMobile ? 0.72 : 1);
+  const angle = (idx / total) * Math.PI * 2 * 3.1 + time * ringSpeed;
+  const elevation = ((idx % 7) - 3) * (isMobile ? 0.88 : 0.78);
 
   return {
     x: Math.cos(angle) * ringRadius,
-    y: elevation + Math.sin(time * 0.5 + idx) * 0.16,
-    z: Math.sin(angle) * ringRadius - 2.0,
+    y: elevation + Math.sin(time * 0.5 + idx) * 0.14,
+    z: Math.sin(angle) * ringRadius - 2.2,
     rx: Math.sin(time * 0.3 + idx) * 0.06,
     ry: -angle + Math.PI * 0.5,
     rz: Math.cos(time * 0.35 + idx) * 0.04,
-    scale: (0.82 + (2 - ring) * 0.12) * (isMobile ? 0.78 : 1),
-    opacity: 0.96,
-    softness: ring * 0.1,
-    glow: 0.25,
+    scale: (0.58 + (3 - ring) * 0.09) * (isMobile ? 0.76 : 0.92),
+    opacity: 0.94,
+    softness: ring * 0.08,
+    glow: 0.24,
   };
 }
 
@@ -200,19 +200,19 @@ function getPortraitPose(
     };
   }
 
-  const angle = (idx / total) * Math.PI * 2;
-  const outerR = isMobile ? 6.5 : 10.2;
+  const angle = (idx / total) * Math.PI * 2 * 2.0;
+  const outerR = isMobile ? 6.8 : 10.6;
   return {
     x: Math.cos(angle) * outerR,
     y: Math.sin(angle) * outerR * 0.65,
-    z: -7.5 - (idx % 4) * 1.4,
+    z: -7.5 - (idx % 5) * 1.3,
     rx: 0,
     ry: (idx % 2 === 0 ? 1 : -1) * 0.3,
     rz: 0,
-    scale: 0.72,
-    opacity: 0.16,
+    scale: 0.55,
+    opacity: 0.14,
     softness: 0.85,
-    glow: 0.1,
+    glow: 0.08,
   };
 }
 
@@ -226,12 +226,11 @@ function getJourneyPose(
   time: number,
   isMobile: boolean
 ): CardPose {
-  const spiralAngle = idx * 0.62 + journeyT * Math.PI * 1.8 + time * 0.06;
-  const radius = (2.8 + (idx % 3) * 0.8) * (isMobile ? 0.75 : 1);
-  const y = (idx - total / 2) * 0.46 + (journeyT - 0.5) * -4.2;
+  const spiralAngle = idx * 0.48 + journeyT * Math.PI * 2.2 + time * 0.06;
+  const radius = (2.7 + (idx % 4) * 0.72) * (isMobile ? 0.74 : 1);
+  const y = (idx - total / 2) * 0.24 + (journeyT - 0.5) * -6.5;
 
-  // Highlight a wave of photos passing near center y ~ 0
-  const centerFocus = clamp(1 - Math.abs(y) / 4.8, 0, 1);
+  const centerFocus = clamp(1 - Math.abs(y) / 5.2, 0, 1);
 
   return {
     x: Math.cos(spiralAngle) * radius,
@@ -240,10 +239,10 @@ function getJourneyPose(
     rx: Math.sin(spiralAngle) * 0.07,
     ry: -spiralAngle + Math.PI * 0.5,
     rz: 0,
-    scale: (0.76 + centerFocus * 0.34) * (isMobile ? 0.82 : 1),
-    opacity: 0.32 + centerFocus * 0.68,
+    scale: (0.54 + centerFocus * 0.28) * (isMobile ? 0.8 : 0.94),
+    opacity: 0.22 + centerFocus * 0.78,
     softness: (1 - centerFocus) * 0.45,
-    glow: 0.18 + centerFocus * 0.42,
+    glow: 0.16 + centerFocus * 0.42,
   };
 }
 
@@ -266,16 +265,18 @@ function getHeartConstellationPose(
 
   const pulse = 1 + Math.sin(time * 1.35) * 0.025;
   const heartScale = (isMobile ? 0.19 : 0.29) * pulse;
+  // Subtle alternating inner/outer thickness so 78 frames look luminous without crowding
+  const radialOffset = 1 + ((idx % 3) - 1) * 0.08;
 
   return {
-    x: hx * heartScale,
-    y: hy * heartScale + (isMobile ? 1.55 : 1.35),
-    z: Math.sin(t * 3 + time * 0.4) * 0.75 - 0.8,
+    x: hx * heartScale * radialOffset,
+    y: hy * heartScale * radialOffset + (isMobile ? 1.55 : 1.35),
+    z: Math.sin(t * 4 + time * 0.4) * 0.85 - 0.8 - (idx % 3) * 0.28,
     rx: Math.sin(time * 0.5 + idx) * 0.05,
     ry: Math.cos(time * 0.45 + idx) * 0.08,
     rz: 0,
-    scale: (isMobile ? 0.42 : 0.54) * (0.9 + (idx % 3) * 0.08),
-    opacity: 0.96,
+    scale: (isMobile ? 0.26 : 0.34) * (0.88 + (idx % 3) * 0.08),
+    opacity: 0.94,
     softness: 0.04,
     glow: 0.52 + Math.sin(time * 1.6 + idx * 0.4) * 0.18,
   };

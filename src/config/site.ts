@@ -44,21 +44,22 @@ export const siteConfig = {
     eyebrow: "SCENE 02 — THE AWAKENING",
     heading: "A constellation born from every frame of you.",
     quote: "Your smile is my whole world to me.",
-    subheading: "Scroll softly to travel forward",
+    subheading: "Scroll softly to read & travel forward",
   },
   scene03: {
     eyebrow: "SCENE 03 — INFINITE MEMORIES",
-    heading: "Drifting through endless light.",
+    heading: "For my special person",
     quotes: [
+      "Hey, Swarna — I wanted to make something that feels like stepping inside a dream made only of you.",
       "Your smile makes ordinary moments extraordinary.",
       "Some things are difficult to explain. You're one of my favourite feelings.",
       "There's something magical about simply being you.",
-      "Every photograph here holds a quiet piece of my heart.",
     ],
   },
   scene04: {
     eyebrow: "SCENE 04 — HER FLOATING GALAXY",
-    heading: "Every picture of you outshines a thousand stars.",
+    heading:
+      "Every photograph here carries a piece of my favourite feelings—your smile, your warmth, and how bright you make every day.",
     subheading: "Move softly & tap any photograph to bring it closer.",
   },
   scene05: {
@@ -93,10 +94,16 @@ export const siteConfig = {
         date: "",
       },
       {
-        title: "Glowing From Within",
+        title: "Every Picture Holds Something Beautiful",
         caption:
-          "Cute, kind, radiant, and effortlessly beautiful—every frame of you feels like home.",
-        whisper: "Forever grateful for you.",
+          "And if there's one thing I hope you remember, it's how deeply special you are.",
+        whisper: "Cute, kind, and radiant from within.",
+        date: "",
+      },
+      {
+        title: "This Little World Is Yours",
+        caption: "Always, in every universe and every lifetime.",
+        whisper: `With all my love, ${MY_NAME}`,
         date: "",
       },
     ],
@@ -107,13 +114,5 @@ export const siteConfig = {
     secondaryLine: "If I could choose again, I'd still choose you.",
     signature: `With all my love,\n${MY_NAME}`,
     cta: "REPLAY THE FILM",
-    letterOpenCta: "Read a quiet note",
-    letterSalutation: "For my special person,",
-    letterParagraphs: [
-      "Hey, Swarna.",
-      "I wanted to make something that feels like stepping inside a dream made only of you.",
-      "Every photograph here carries a piece of my favourite feelings—your smile, your warmth, and how bright you make every ordinary day.",
-      "This little universe is yours. Always.",
-    ],
   },
 };
