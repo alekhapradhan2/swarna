@@ -1,24 +1,30 @@
-import type { PhotoAspect } from "@/lib/utils";
-
 export const HER_NAME = "Swarna";
 export const MY_NAME = "Your Panda";
 
-export interface LittleThingItem {
+export interface SceneMetadata {
   id: string;
-  label: string;
+  index: number;
+  code: string;
   title: string;
-  message: string;
-  image: string;
-  aspect: PhotoAspect;
 }
+
+export const FILM_SCENES: SceneMetadata[] = [
+  { id: "scene-01", index: 0, code: "SCENE 01", title: "The First Photograph" },
+  { id: "scene-02", index: 1, code: "SCENE 02", title: "The Photo Explosion" },
+  { id: "scene-03", index: 2, code: "SCENE 03", title: "The Infinite Tunnel" },
+  { id: "scene-04", index: 3, code: "SCENE 04", title: "The Floating Galaxy" },
+  { id: "scene-05", index: 4, code: "SCENE 05", title: "The Cinematic Portrait" },
+  { id: "scene-06", index: 5, code: "SCENE 06", title: "The Memory Journey" },
+  { id: "scene-07", index: 6, code: "SCENE 07", title: "The Final Universe" },
+];
 
 export const siteConfig = {
   herName: HER_NAME,
   myName: MY_NAME,
   meta: {
-    title: `Her Universe — Made Just For ${HER_NAME}`,
+    title: `A Universe Made Of You — For ${HER_NAME}`,
     description:
-      "A little universe made just for you — filled with moments, light, and quiet words.",
+      "A 3D animated romantic film made from your photographs — crafted exclusively for Swarna.",
   },
   music: {
     src: "/audio/romantic-instrumental.mp3",
@@ -26,107 +32,87 @@ export const siteConfig = {
     subtitle: "Romantic Instrumental",
     defaultVolume: 0.45,
   },
-  intro: {
+  scene01: {
     eyebrow: "FOR MY SPECIAL PERSON",
-    title: "A LITTLE UNIVERSE",
-    subtitle:
-      "Somewhere between a thousand stars, there's one person who makes my world brighter.",
-    whisper: "A little something, made just for you.",
-    cta: "OPEN YOUR SURPRISE",
+    line1:
+      "Somewhere in this universe, there's someone who makes everything beautiful.",
+    line2: "A little world, created just for you.",
+    cta: "ENTER HER UNIVERSE",
+    leadImage: "/images/details/smile.jpeg",
   },
-  hero: {
-    chapter: "CHAPTER 01 — ENTER HER UNIVERSE",
-    heading: "Welcome to your little universe.",
-    supporting: "Every beautiful story deserves its own little world.",
-    scrollHint: "Scroll softly to wander through",
+  scene02: {
+    eyebrow: "SCENE 02 — THE AWAKENING",
+    heading: "A constellation born from every frame of you.",
+    quote: "Your smile makes ordinary moments extraordinary.",
+    subheading: "Scroll softly to travel forward",
   },
-  galaxy: {
-    chapter: "CHAPTER 02 — HER LITTLE GALAXY",
-    heading: "Constellations of You",
-    subheading:
-      "Every frame drifts in its own quiet orbit—pause on any moment to bring it closer.",
-    floatingHint: "Move your cursor and explore.",
-    mobileHint: "Swipe & tap any memory to bring it closer.",
-  },
-  littleThings: {
-    chapter: "CHAPTER 03 — THE LITTLE THINGS I LOVE",
-    heading: "The details that stay with me",
-    subheading:
-      "Quiet observations that never quite fit into ordinary conversation.",
-    items: [
-      {
-        id: "smile",
-        label: "01 / HER SMILE",
-        title: "The way light finds you",
-        message: "Your smile makes ordinary moments extraordinary.",
-        image: "/images/details/smile.jpeg",
-        aspect: "tall",
-      },
-      {
-        id: "eyes",
-        label: "02 / HER EYES",
-        title: "Entire galaxies in a glance",
-        message:
-          "Some things are difficult to explain. You're one of my favourite feelings.",
-        image: "/images/gallery/WhatsApp Image 2026-11-30 at 1.32.17 PM.jpeg",
-        aspect: "portrait",
-      },
-      {
-        id: "candid",
-        label: "03 / HER CANDID MOMENTS",
-        title: "Unscripted, effortless grace",
-        message: "There's something magical about simply being you.",
-        image: "/images/gallery/WhatsApp Image 2026-11-30 at 1.32.21 PM.jpeg",
-        aspect: "landscape",
-      },
-      {
-        id: "favourite",
-        label: "04 / HER FAVOURITE FRAMES",
-        title: "Pieces of time worth keeping",
-        message:
-          "Every time I look at these, the world slows down just a little.",
-        image: "/images/gallery/WhatsApp Image 2026-11-30 at 1.32.35 PM (1).jpeg",
-        aspect: "square",
-      },
-      {
-        id: "expressions",
-        label: "05 / HER LITTLE EXPRESSIONS",
-        title: "A language all your own",
-        message:
-          "Even the smallest look from you turns a fleeting second into a keepsake.",
-        image: "/images/gallery/WhatsApp Image 2026-11-30 at 1.32.50 PM (2).jpeg",
-        aspect: "portrait",
-      },
-    ] satisfies LittleThingItem[],
-  },
-  memoriesSection: {
-    chapter: "CHAPTER 04 — EVERY FRAME OF YOU",
-    heading: "Moments held in soft focus",
-    subheading:
-      "Little reasons you are so endlessly adorable, radiant, and deeply loved.",
-  },
-  letter: {
-    chapter: "CHAPTER 05 — A LETTER FOR YOU",
-    sealedPrompt: "There's something I want you to read.",
-    openCta: "Unseal the Letter",
-    salutation: "For my special person,",
-    paragraphs: [
-      "Hey, Swarna.",
-      "I wanted to make something that is a little different from the usual surprises.",
-      "So I created this tiny universe, filled with photographs, little moments, and words that remind me of you.",
-      "Every picture here holds something beautiful.",
-      "And if there's one thing I hope you remember, it's how special you are.",
-      "This little world is yours.",
-      "Always.",
+  scene03: {
+    eyebrow: "SCENE 03 — INFINITE MEMORIES",
+    heading: "Drifting through endless light.",
+    quotes: [
+      "Some things are difficult to explain. You're one of my favourite feelings.",
+      "There's something magical about simply being you.",
+      "Every photograph here holds a quiet piece of my heart.",
     ],
-    signOff: `With all my love,\n${MY_NAME}`,
   },
-  final: {
-    chapter: "CHAPTER 06 — THE FINAL MOMENT",
-    primaryLine: "If I could choose again, I'd still choose you.",
-    secondaryLine:
-      "Out of all the stars in this universe, you're my favourite.",
-    cta: "EXPERIENCE IT AGAIN",
-    footerNote: `Crafted exclusively for ${HER_NAME}`,
+  scene04: {
+    eyebrow: "SCENE 04 — HER FLOATING GALAXY",
+    heading: "Every picture of you outshines a thousand stars.",
+    subheading: "Move softly & tap any photograph to bring it closer.",
+  },
+  scene05: {
+    eyebrow: "SCENE 05 — THE CINEMATIC PORTRAIT",
+    message:
+      "Some photographs capture moments. Yours capture my favourite feelings.",
+    whisper: "Hey, Swarna — your smile is my whole world to me.",
+  },
+  scene06: {
+    eyebrow: "SCENE 06 — THE MEMORY JOURNEY",
+    heading: "Every chapter spirals back to you.",
+    beats: [
+      {
+        title: "You Are So Beautiful",
+        caption:
+          "Not just in how you look, but in the warmth and softness you carry everywhere you go.",
+        whisper: "Honestly breathtaking, every single time.",
+        date: "",
+      },
+      {
+        title: "Your Smile Is My Whole World To Me",
+        caption:
+          "One genuine smile from you is enough to turn even my heaviest day into pure sunlight.",
+        whisper: "Never stop smiling like this.",
+        date: "",
+      },
+      {
+        title: "Too Cute For Words",
+        caption:
+          "Even your smallest expressions have a way of stealing my heart all over again.",
+        whisper: "Always my favourite kind of adorable.",
+        date: "",
+      },
+      {
+        title: "Glowing From Within",
+        caption:
+          "Cute, kind, radiant, and effortlessly beautiful—every frame of you feels like home.",
+        whisper: "Forever grateful for you.",
+        date: "",
+      },
+    ],
+  },
+  scene07: {
+    eyebrow: "SCENE 07 — THE FINAL UNIVERSE",
+    primaryLine: "Out of all the stars in this universe, you're my favourite.",
+    secondaryLine: "If I could choose again, I'd still choose you.",
+    signature: `With all my love,\n${MY_NAME}`,
+    cta: "REPLAY THE FILM",
+    letterOpenCta: "Read a quiet note",
+    letterSalutation: "For my special person,",
+    letterParagraphs: [
+      "Hey, Swarna.",
+      "I wanted to make something that feels like stepping inside a dream made only of you.",
+      "Every photograph here carries a piece of my favourite feelings—your smile, your warmth, and how bright you make every ordinary day.",
+      "This little universe is yours. Always.",
+    ],
   },
 };

@@ -212,7 +212,7 @@ export function MusicPlayer({ visible, ref }: MusicPlayerProps) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, delay: 0.4 }}
       onMouseLeave={() => setShowVolume(false)}
-      className="fixed right-4 bottom-4 z-40 flex items-center gap-2.5 rounded-full border border-[#ead3b1]/25 bg-[#190813]/82 px-3.5 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:right-6 sm:bottom-6"
+      className="fixed top-6 right-4 z-40 flex items-center gap-2.5 rounded-full border border-[#ead3b1]/25 bg-[#190813]/82 px-3 py-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:top-auto sm:right-6 sm:bottom-6 sm:px-3.5 sm:py-2"
     >
       {/* Play / Pause */}
       <button

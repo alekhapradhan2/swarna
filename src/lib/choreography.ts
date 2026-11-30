@@ -1,0 +1,452 @@
+import { clamp, lerp, seededRandom } from "@/lib/utils";
+
+export interface CardPose {
+  x: number;
+  y: number;
+  z: number;
+  rx: number;
+  ry: number;
+  rz: number;
+  scale: number;
+  opacity: number;
+  softness: number; // 0 = sharp, 1 = dreamy soft focus
+  glow: number;
+}
+
+export interface CameraPose {
+  x: number;
+  y: number;
+  z: number;
+  lookX: number;
+  lookY: number;
+  lookZ: number;
+  roll: number;
+}
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+function lerpPose(a: CardPose, b: CardPose, t: number): CardPose {
+  return {
+    x: lerp(a.x, b.x, t),
+    y: lerp(a.y, b.y, t),
+    z: lerp(a.z, b.z, t),
+    rx: lerp(a.rx, b.rx, t),
+    ry: lerp(a.ry, b.ry, t),
+    rz: lerp(a.rz, b.rz, t),
+    scale: lerp(a.scale, b.scale, t),
+    opacity: lerp(a.opacity, b.opacity, t),
+    softness: lerp(a.softness, b.softness, t),
+    glow: lerp(a.glow, b.glow, t),
+  };
+}
+
+function lerpCamera(a: CameraPose, b: CameraPose, t: number): CameraPose {
+  return {
+    x: lerp(a.x, b.x, t),
+    y: lerp(a.y, b.y, t),
+    z: lerp(a.z, b.z, t),
+    lookX: lerp(a.lookX, b.lookX, t),
+    lookY: lerp(a.lookY, b.lookY, t),
+    lookZ: lerp(a.lookZ, b.lookZ, t),
+    roll: lerp(a.roll, b.roll, t),
+  };
+}
+
+/**
+ * Scene 01 (Intro before Enter) & Scene 02 (Photo Explosion)
+ */
+function getIntroExplosionPose(
+  idx: number,
+  total: number,
+  explosion: number,
+  time: number,
+  isMobile: boolean
+): CardPose {
+  // Lead photograph emerges from darkness and holds center before bursting
+  if (idx === 0) {
+    const arrive = clamp(explosion * 1.4, 0, 1);
+    const driftBack = smoothstep(0.35, 1.0, explosion);
+    return {
+      x: lerp(0, isMobile ? -0.9 : -1.5, driftBack),
+      y: lerp(0, 0.25, driftBack) + Math.sin(time * 0.7) * 0.08,
+      z: lerp(0.5, -0.4, driftBack),
+      rx: Math.sin(time * 0.45) * 0.04,
+      ry: lerp(0.06, 0.18, arrive) + Math.cos(time * 0.4) * 0.05,
+      rz: 0,
+      scale: lerp(isMobile ? 1.18 : 1.38, isMobile ? 0.88 : 1.05, driftBack),
+      opacity: 1,
+      softness: 0,
+      glow: lerp(0.75, 0.35, driftBack),
+    };
+  }
+
+  // Remaining photos start hidden behind lead card, then burst outward into 3D space
+  const angle = (idx / Math.max(1, total - 1)) * Math.PI * 2 * 2.1;
+  const radius = (2.1 + seededRandom(idx + 31) * 4.4) * (isMobile ? 0.68 : 1.05);
+  const targetX = Math.cos(angle) * radius;
+  const targetY =
+    (Math.sin(angle) * radius * 0.65 + (seededRandom(idx + 71) - 0.5) * 2.2) *
+    (isMobile ? 1.15 : 1);
+  const targetZ = -1.2 - seededRandom(idx + 113) * 7.2 + (idx % 3) * 0.85;
+
+  const burst = smoothstep(0.04, 0.95, explosion);
+  return {
+    x: lerp(0, targetX, burst) + Math.sin(time * 0.4 + idx) * 0.12 * burst,
+    y: lerp(0, targetY, burst) + Math.cos(time * 0.35 + idx) * 0.12 * burst,
+    z: lerp(-1.8, targetZ, burst),
+    rx: lerp(0, (seededRandom(idx + 151) - 0.5) * 0.28, burst),
+    ry: lerp(0, (seededRandom(idx + 191) - 0.5) * 0.48, burst),
+    rz: lerp(0, (seededRandom(idx + 231) - 0.5) * 0.18, burst),
+    scale: lerp(0.18, (0.65 + seededRandom(idx + 271) * 0.45) * (isMobile ? 0.8 : 1), burst),
+    opacity: smoothstep(0.02, 0.35, explosion) * 0.95,
+    softness: lerp(0.8, 0.08, burst),
+    glow: lerp(0.9, 0.25, burst),
+  };
+}
+
+/**
+ * Scene 03: Infinite Cylindrical Photo Tunnel
+ */
+function getTunnelPose(
+  idx: number,
+  total: number,
+  tunnelProgress: number,
+  time: number,
+  isMobile: boolean
+): CardPose {
+  const angle = idx * 1.12 + time * 0.14;
+  const radius = (isMobile ? 2.9 : 4.1) + (idx % 3) * 0.45;
+  const spacing = 1.28;
+  // Tunnel spans z from +4 down to -32; tunnelProgress sweeps smoothly forward
+  const baseZ = 4.5 - idx * spacing + tunnelProgress * 12.0;
+  // Wrap smoothly so tunnel always feels endless
+  const span = total * spacing;
+  const wrappedZ = ((((baseZ + span * 0.72) % span) + span) % span) - span * 0.72;
+
+  const x = Math.cos(angle) * radius;
+  const y = Math.sin(angle) * radius * (isMobile ? 1.15 : 0.82);
+
+  // Scale & opacity respond smoothly to distance from camera (z ~ 5)
+  const distFade = clamp(1 - Math.abs(wrappedZ - 0) / 19, 0.12, 1);
+
+  return {
+    x,
+    y,
+    z: wrappedZ,
+    rx: Math.sin(angle) * 0.08,
+    ry: -Math.atan2(x, 8) * 0.75,
+    rz: Math.cos(angle) * 0.07,
+    scale: (0.76 + (idx % 4) * 0.08) * (isMobile ? 0.82 : 1),
+    opacity: distFade,
+    softness: clamp(Math.abs(wrappedZ) / 22, 0, 0.65),
+    glow: 0.22 + distFade * 0.25,
+  };
+}
+
+/**
+ * Scene 04: Floating Photo Galaxy (Orbital Planetary Rings)
+ */
+function getGalaxyPose(
+  idx: number,
+  total: number,
+  time: number,
+  isMobile: boolean
+): CardPose {
+  const ring = idx % 3;
+  const ringSpeed = ring === 0 ? 0.09 : ring === 1 ? -0.065 : 0.045;
+  const ringRadius = (ring === 0 ? 4.3 : ring === 1 ? 6.9 : 9.6) * (isMobile ? 0.74 : 1);
+  const angle = (idx / total) * Math.PI * 2 * 1.7 + time * ringSpeed;
+  const elevation = ((idx % 5) - 2) * (isMobile ? 1.05 : 0.9);
+
+  return {
+    x: Math.cos(angle) * ringRadius,
+    y: elevation + Math.sin(time * 0.5 + idx) * 0.16,
+    z: Math.sin(angle) * ringRadius - 2.0,
+    rx: Math.sin(time * 0.3 + idx) * 0.06,
+    ry: -angle + Math.PI * 0.5,
+    rz: Math.cos(time * 0.35 + idx) * 0.04,
+    scale: (0.82 + (2 - ring) * 0.12) * (isMobile ? 0.78 : 1),
+    opacity: 0.96,
+    softness: ring * 0.1,
+    glow: 0.25,
+  };
+}
+
+/**
+ * Scene 05: The Cinematic Portrait (1 selected photo commands the frame)
+ */
+function getPortraitPose(
+  idx: number,
+  total: number,
+  spotlightIdx: number,
+  time: number,
+  isMobile: boolean
+): CardPose {
+  if (idx === spotlightIdx) {
+    return {
+      x: 0,
+      y: isMobile ? 0.25 : 0.05,
+      z: 1.45,
+      rx: Math.sin(time * 0.45) * 0.025,
+      ry: Math.cos(time * 0.38) * 0.035,
+      rz: 0,
+      scale: isMobile ? 1.24 : 1.55,
+      opacity: 1,
+      softness: 0,
+      glow: 0.65,
+    };
+  }
+
+  const angle = (idx / total) * Math.PI * 2;
+  const outerR = isMobile ? 6.5 : 10.2;
+  return {
+    x: Math.cos(angle) * outerR,
+    y: Math.sin(angle) * outerR * 0.65,
+    z: -7.5 - (idx % 4) * 1.4,
+    rx: 0,
+    ry: (idx % 2 === 0 ? 1 : -1) * 0.3,
+    rz: 0,
+    scale: 0.72,
+    opacity: 0.16,
+    softness: 0.85,
+    glow: 0.1,
+  };
+}
+
+/**
+ * Scene 06: The Memory Journey (Ascending 3D Spiral & Expanding Beats)
+ */
+function getJourneyPose(
+  idx: number,
+  total: number,
+  journeyT: number,
+  time: number,
+  isMobile: boolean
+): CardPose {
+  const spiralAngle = idx * 0.62 + journeyT * Math.PI * 1.8 + time * 0.06;
+  const radius = (2.8 + (idx % 3) * 0.8) * (isMobile ? 0.75 : 1);
+  const y = (idx - total / 2) * 0.46 + (journeyT - 0.5) * -4.2;
+
+  // Highlight a wave of photos passing near center y ~ 0
+  const centerFocus = clamp(1 - Math.abs(y) / 4.8, 0, 1);
+
+  return {
+    x: Math.cos(spiralAngle) * radius,
+    y,
+    z: Math.sin(spiralAngle) * radius - 1.5 + centerFocus * 1.4,
+    rx: Math.sin(spiralAngle) * 0.07,
+    ry: -spiralAngle + Math.PI * 0.5,
+    rz: 0,
+    scale: (0.76 + centerFocus * 0.34) * (isMobile ? 0.82 : 1),
+    opacity: 0.32 + centerFocus * 0.68,
+    softness: (1 - centerFocus) * 0.45,
+    glow: 0.18 + centerFocus * 0.42,
+  };
+}
+
+/**
+ * Scene 07: The Final Universe (3D Glowing Heart-Shaped Constellation)
+ */
+function getHeartConstellationPose(
+  idx: number,
+  total: number,
+  time: number,
+  isMobile: boolean
+): CardPose {
+  const t = (idx / total) * Math.PI * 2;
+  const hx = 16 * Math.pow(Math.sin(t), 3);
+  const hy =
+    13 * Math.cos(t) -
+    5 * Math.cos(2 * t) -
+    2 * Math.cos(3 * t) -
+    Math.cos(4 * t);
+
+  const pulse = 1 + Math.sin(time * 1.35) * 0.025;
+  const heartScale = (isMobile ? 0.21 : 0.33) * pulse;
+
+  return {
+    x: hx * heartScale,
+    y: hy * heartScale + (isMobile ? 0.85 : 0.45),
+    z: Math.sin(t * 3 + time * 0.4) * 0.75 - 0.8,
+    rx: Math.sin(time * 0.5 + idx) * 0.05,
+    ry: Math.cos(time * 0.45 + idx) * 0.08,
+    rz: 0,
+    scale: (isMobile ? 0.42 : 0.54) * (0.9 + (idx % 3) * 0.08),
+    opacity: 0.96,
+    softness: 0.04,
+    glow: 0.52 + Math.sin(time * 1.6 + idx * 0.4) * 0.18,
+  };
+}
+
+export function computeCardPose(
+  idx: number,
+  total: number,
+  filmProgress: number, // 0..6
+  introArrive: number, // 0..1 (Scene 01 arrival before Enter)
+  explosionBurst: number, // 0..1 (triggered on Enter)
+  spotlightIdx: number,
+  time: number,
+  isMobile: boolean
+): CardPose {
+  // Before Enter or very early Scene 01 -> 02
+  if (filmProgress <= 0.001 && explosionBurst < 0.999) {
+    if (idx === 0) {
+      const emerge = smoothstep(0, 1, introArrive);
+      const introLead: CardPose = {
+        x: 0,
+        y: (isMobile ? 0.55 : 0.35) + Math.sin(time * 0.65) * 0.06,
+        z: lerp(-12, 0.5, emerge),
+        rx: Math.sin(time * 0.4) * 0.04,
+        ry: lerp(-0.55, 0.06, emerge) + Math.cos(time * 0.35) * 0.05,
+        rz: 0,
+        scale: lerp(0.55, isMobile ? 1.15 : 1.38, emerge),
+        opacity: smoothstep(0.05, 0.55, introArrive),
+        softness: lerp(0.95, 0.02, emerge),
+        glow: lerp(0.2, 0.78, emerge),
+      };
+      if (explosionBurst <= 0.001) return introLead;
+      return lerpPose(
+        introLead,
+        getIntroExplosionPose(idx, total, explosionBurst, time, isMobile),
+        explosionBurst
+      );
+    }
+    return getIntroExplosionPose(idx, total, explosionBurst, time, isMobile);
+  }
+
+  const p = clamp(filmProgress, 0, 6);
+  const seg = Math.min(Math.floor(p), 5);
+  const localT = smoothstep(0, 1, p - seg);
+
+  const poseForSegment = (s: number): CardPose => {
+    switch (s) {
+      case 0:
+        return getIntroExplosionPose(idx, total, Math.max(explosionBurst, 0.35), time, isMobile);
+      case 1:
+        return getIntroExplosionPose(idx, total, 1, time, isMobile);
+      case 2:
+        return getTunnelPose(idx, total, clamp(p - 1.5, 0, 1.5), time, isMobile);
+      case 3:
+        return getGalaxyPose(idx, total, time, isMobile);
+      case 4:
+        return getPortraitPose(idx, total, spotlightIdx, time, isMobile);
+      case 5:
+        return getJourneyPose(idx, total, clamp(p - 4.5, 0, 1), time, isMobile);
+      case 6:
+      default:
+        return getHeartConstellationPose(idx, total, time, isMobile);
+    }
+  };
+
+  return lerpPose(poseForSegment(seg), poseForSegment(seg + 1), localT);
+}
+
+export function computeCameraPose(
+  filmProgress: number,
+  introArrive: number,
+  explosionBurst: number,
+  time: number,
+  isMobile: boolean
+): CameraPose {
+  if (filmProgress <= 0.001 && explosionBurst < 0.999) {
+    const arrive = smoothstep(0, 1, introArrive);
+    return {
+      x: Math.sin(time * 0.25) * 0.15,
+      y: Math.cos(time * 0.22) * 0.1,
+      z: lerp(10.5, isMobile ? 7.6 : 5.8, arrive) + explosionBurst * 1.4,
+      lookX: 0,
+      lookY: isMobile ? 0.2 : 0.1,
+      lookZ: 0,
+      roll: 0,
+    };
+  }
+
+  const p = clamp(filmProgress, 0, 6);
+  const seg = Math.min(Math.floor(p), 5);
+  const localT = smoothstep(0, 1, p - seg);
+
+  const camForScene = (s: number): CameraPose => {
+    switch (s) {
+      case 0:
+        return {
+          x: 0,
+          y: 0,
+          z: isMobile ? 8.2 : 6.2,
+          lookX: 0,
+          lookY: 0,
+          lookZ: -1,
+          roll: 0,
+        };
+      case 1:
+        return {
+          x: Math.sin(time * 0.28) * 0.7,
+          y: Math.cos(time * 0.24) * 0.35,
+          z: isMobile ? 9.4 : 7.4,
+          lookX: 0,
+          lookY: 0,
+          lookZ: -2,
+          roll: Math.sin(time * 0.2) * 0.03,
+        };
+      case 2:
+        return {
+          x: Math.sin(time * 0.35) * 0.45,
+          y: Math.cos(time * 0.3) * 0.35,
+          z: isMobile ? 7.4 : 6.2,
+          lookX: 0,
+          lookY: 0,
+          lookZ: -14,
+          roll: Math.sin(time * 0.22) * 0.05,
+        };
+      case 3: {
+        const orbit = time * 0.1;
+        return {
+          x: Math.sin(orbit) * 2.4,
+          y: 0.7 + Math.sin(time * 0.2) * 0.35,
+          z: isMobile ? 13.6 : 11.2,
+          lookX: 0,
+          lookY: 0,
+          lookZ: -2,
+          roll: 0,
+        };
+      }
+      case 4:
+        return {
+          x: 0,
+          y: isMobile ? 0.2 : 0.05,
+          z: isMobile ? 6.6 : 5.0,
+          lookX: 0,
+          lookY: isMobile ? 0.2 : 0.05,
+          lookZ: 1.4,
+          roll: 0,
+        };
+      case 5: {
+        const jt = clamp(p - 4.5, 0, 1);
+        return {
+          x: Math.sin(jt * Math.PI * 1.4) * (isMobile ? 2.2 : 3.2),
+          y: (jt - 0.5) * -1.4,
+          z: isMobile ? 9.8 : 8.2,
+          lookX: 0,
+          lookY: 0,
+          lookZ: -1.5,
+          roll: Math.sin(jt * Math.PI) * 0.03,
+        };
+      }
+      case 6:
+      default:
+        return {
+          x: Math.sin(time * 0.18) * 0.5,
+          y: isMobile ? 0.2 : 0.1,
+          z: isMobile ? 16.5 : 13.2,
+          lookX: 0,
+          lookY: isMobile ? 0.4 : 0.2,
+          lookZ: -0.8,
+          roll: 0,
+        };
+    }
+  };
+
+  return lerpCamera(camForScene(seg), camForScene(seg + 1), localT);
+}

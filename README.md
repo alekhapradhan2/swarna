@@ -1,52 +1,49 @@
-# Her Universe — A Little World Made Just For You
+# A Universe Made Of You — Cinematic 3D Photo Experience
 
-A cinematic, interactive 3D romantic web experience built with Next.js App Router, TypeScript, Tailwind CSS, Framer Motion, GSAP ScrollTrigger, Three.js / React Three Fiber, and Lenis.
+A continuous, camera-driven 3D romantic film built with Next.js App Router, TypeScript, Three.js / React Three Fiber / Drei, GSAP + ScrollTrigger, Lenis, Framer Motion, and Tailwind CSS.
 
-## Getting Started (Local Development)
+## The 7 Continuous 3D Film Scenes
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Start the development server:
-   ```bash
-   npm run dev
-   ```
-3. Open [http://localhost:3000](http://localhost:3000) in your browser.
+1. **Scene 01 — The First Photograph**: Dark galaxy emergence; camera dollies forward as her lead portrait rotates, sharpens, and glows before entering.
+2. **Scene 02 — The Photo Explosion**: Clicking **ENTER HER UNIVERSE** triggers a golden light flash and bursts 28 photographs outward into 3D space.
+3. **Scene 03 — The Infinite Photo Tunnel**: The camera travels forward through a swirling cylindrical tunnel of photographs.
+4. **Scene 04 — The Floating Photo Galaxy**: Circular planetary orbits with mouse/touch parallax, particle attraction, star shuffling across all 78 photos, and click-to-focus.
+5. **Scene 05 — The Cinematic Portrait**: Surrounding frames drift outward as one portrait fills the screen with soft lighting and Prev/Next/Fullscreen controls.
+6. **Scene 06 — The Memory Journey**: Scroll-choreographed ascending 3D spiral with camera curve and beat captions.
+7. **Scene 07 — The Final Universe**: All photographs assemble into a glowing 3D Heart-Shaped Constellation as the camera pulls backward, paired with an optional note and **Replay** button.
 
-## Personalizing Names, Letter & Messages
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Personalizing Text & Messages
 
 Edit **`src/config/site.ts`**:
-- Update `HER_NAME` and `MY_NAME` at the top of the file.
-- Customize the intro text, hero lines, *Little Things I Love* cards, full love letter paragraphs, and closing message.
+- `HER_NAME` and `MY_NAME`
+- Scene 01–07 headlines, captions, Scene 06 journey beats (with optional `date`), and the quiet note in Scene 07.
 
-Edit **`src/config/memories.ts`**:
-- Customize the timeline chapters, titles, captions, whispers, and optional `date` strings.
+## Replacing or Adding Photographs
 
-## Adding Her Photographs
-
-All photo slots are pre-wired with atmospheric placeholders inside `public/images/`. Replace them with real photographs (`.jpg`, `.jpeg`, `.png`, or `.webp`) while keeping the filenames—or update paths in `src/config/photos.ts`, `src/config/site.ts`, and `src/config/memories.ts`:
-
-- `public/images/hero/hero-01.jpg` .. `hero-05.jpg` — Chapter 02 3D Hero floating frames
-- `public/images/gallery/photo-01.jpg` .. `photo-20.jpg` — Chapter 03 3D Galaxy universe (20 frames; add more entries to `photos` in `src/config/photos.ts` anytime)
-- `public/images/details/` — `smile.jpg`, `eyes.jpg`, `candid.jpg`, `favourite.jpg`, `expressions.jpg` (Chapter 04)
-- `public/images/memories/memory-01.jpg` .. `memory-06.jpg` — Chapter 05 scroll timeline
+- Place photos inside `public/images/gallery/` or `public/images/details/` and update **`src/config/photos.ts`**.
+- The Three.js texture manager ([textureCache.ts](file:///c:/Users/BYTEIQ/Videos/personal/src/lib/textureCache.ts)) lazily loads textures, preserves exact portrait/landscape/square aspect ratios without distortion, caps mobile resolution (`768px`) for smooth GPU performance, and disposes unused textures automatically.
 
 ## Adding Romantic Instrumental Music
 
-1. Place an instrumental audio file you own or have permission to use at:
-   `public/audio/romantic-instrumental.mp3`
-2. Or update `siteConfig.music.src` in `src/config/site.ts`.
-3. Note: Audio never autoplays before user interaction—music starts only after clicking **"OPEN YOUR SURPRISE"**. If no MP3 file is present yet, the player gracefully falls back to a gentle built-in Web Audio ambient progression.
+Place your audio file at:
+`public/audio/romantic-instrumental.mp3`
+
+Audio never autoplays before user interaction; it starts only after clicking **ENTER HER UNIVERSE**, with a graceful built-in Web Audio ambient fallback if no MP3 file is supplied yet.
 
 ## Production Build & Deployment
 
-Verify the production build locally:
 ```bash
 npm run build
 npm run start
 ```
 
-Deploy effortlessly to Vercel, Netlify, or any Node.js host supporting Next.js App Router:
-- Push this repository to GitHub (keep personal photos private if desired).
-- Import the project into Vercel and deploy with default Next.js build settings (`npm run build`).
+Deploy directly on **Vercel** (`Next.js` preset, Root Directory `./`, no environment variables required).
