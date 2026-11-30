@@ -36,8 +36,8 @@ export const siteConfig = {
   scene01: {
     eyebrow: "FOR MY SPECIAL PERSON",
     line1:
-      "Somewhere in this universe, there's someone who makes everything beautiful.",
-    line2: "A little world, created just for you.",
+      "Hey Swarna, you're not just special to me—you are my peace, my smile, and the best part of my every day.",
+    line2: "Made with all my love and respect, just for you ❤️",
     cta: "ENTER HER UNIVERSE",
     leadImage: "/images/details/smile.jpeg",
   },
