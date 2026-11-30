@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+:root {
+  --bg-void: #090308;
+  --bg-burgundy: #160711;
+  --bg-velvet: #240c1a;
+  --bg-plum: #2e1326;
+  --rose-dusty: #d89aa7;
+  --blush: #f3c6cf;
+  --champagne: #ead3b1;
+  --champagne-bright: #f7e7ce;
+  --warm-white: #faf4f0;
+  --muted-ivory: rgba(250, 244, 240, 0.72);
+  --subtle-ivory: rgba(250, 244, 240, 0.45);
+  --lavender-mist: rgba(182, 149, 192, 0.16);
+  --border-rose: rgba(234, 211, 177, 0.22);
+}
+
+@theme inline {
+  --color-background: var(--bg-void);
+  --color-foreground: var(--warm-white);
+  --color-burgundy: var(--bg-burgundy);
+  --color-velvet: var(--bg-velvet);
+  --color-rose-dusty: var(--rose-dusty);
+  --color-blush: var(--blush);
+  --color-champagne: var(--champagne);
+  --color-warm-white: var(--warm-white);
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-script: var(--font-caveat), cursive;
+}
+
+html {
+  background-color: var(--bg-void);
+  color: var(--warm-white);
+  overflow-x: clip;
+  scroll-behavior: auto;
+}
+
+body {
+  background: radial-gradient(circle at 50% 0%, #240c1a 0%, #12050d 45%, #090308 100%);
+  color: var(--warm-white);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(216, 154, 167, 0.35);
+  color: #faf4f0;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090308;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(216, 154, 167, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(234, 211, 177, 0.5);
+}
+
+/* Hide default cursor only when custom desktop cursor is active */
+html.has-custom-cursor,
+html.has-custom-cursor body,
+html.has-custom-cursor a,
+html.has-custom-cursor button,
+html.has-custom-cursor [role="button"] {
+  cursor: none !important;
+}
+
+/* Film grain texture overlay */
+.film-grain {
+  background-image: radial-gradient(rgba(250, 244, 240, 0.06) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Soft glass card */
+.glass-romance {
+  background: linear-gradient(
+    145deg,
+    rgba(36, 12, 26, 0.65) 0%,
+    rgba(16, 5, 13, 0.78) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(234, 211, 177, 0.16);
+}
+
+/* Champagne text shimmer */
+.text-champagne-gradient {
+  background: linear-gradient(
+    135deg,
+    #faf4f0 0%,
+    #ead3b1 45%,
+    #f3c6cf 85%,
+    #faf4f0 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Slow ambient nebula drift */
+@keyframes nebulaDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(2%, -2%, 0) scale(1.06);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+}
+
+.animate-nebula {
+  animation: nebulaDrift 18s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-nebula {
+    animation: none;
+  }
+}
