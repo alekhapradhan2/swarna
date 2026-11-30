@@ -46,8 +46,8 @@ export function Atmosphere3D({
 
     const pts: THREE.Vector3[] = [];
     const steps = Math.max(castCount * 2, 56);
-    const heartScale = isMobile ? 0.21 : 0.33;
-    const offsetY = isMobile ? 0.85 : 0.45;
+    const heartScale = isMobile ? 0.19 : 0.29;
+    const offsetY = isMobile ? 1.55 : 1.35;
     for (let i = 0; i < steps; i++) {
       const t = (i / steps) * Math.PI * 2;
       const hx = 16 * Math.pow(Math.sin(t), 3);

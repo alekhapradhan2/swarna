@@ -265,11 +265,11 @@ function getHeartConstellationPose(
     Math.cos(4 * t);
 
   const pulse = 1 + Math.sin(time * 1.35) * 0.025;
-  const heartScale = (isMobile ? 0.21 : 0.33) * pulse;
+  const heartScale = (isMobile ? 0.19 : 0.29) * pulse;
 
   return {
     x: hx * heartScale,
-    y: hy * heartScale + (isMobile ? 0.85 : 0.45),
+    y: hy * heartScale + (isMobile ? 1.55 : 1.35),
     z: Math.sin(t * 3 + time * 0.4) * 0.75 - 0.8,
     rx: Math.sin(time * 0.5 + idx) * 0.05,
     ry: Math.cos(time * 0.45 + idx) * 0.08,
@@ -437,11 +437,11 @@ export function computeCameraPose(
       case 6:
       default:
         return {
-          x: Math.sin(time * 0.18) * 0.5,
-          y: isMobile ? 0.2 : 0.1,
-          z: isMobile ? 16.5 : 13.2,
+          x: Math.sin(time * 0.18) * 0.4,
+          y: isMobile ? 0.1 : 0.0,
+          z: isMobile ? 17.2 : 13.8,
           lookX: 0,
-          lookY: isMobile ? 0.4 : 0.2,
+          lookY: isMobile ? 0.2 : 0.1,
           lookZ: -0.8,
           roll: 0,
         };

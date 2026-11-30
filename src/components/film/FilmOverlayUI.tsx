@@ -13,7 +13,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { FILM_SCENES, siteConfig } from "@/config/site";
+import { siteConfig } from "@/config/site";
 import type { PhotoItem } from "@/config/photos";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { EASE_CINEMATIC } from "@/lib/animations";
@@ -145,25 +145,36 @@ export function FilmOverlayUI({
 
       {/* SCENES 02 - 07 CINEMATIC HUD (Visible after Enter) */}
       {entered && (
-        <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between px-5 py-7 sm:px-10 sm:py-9">
-          {/* Top Scene Badge */}
-          <div className="flex items-start justify-between">
-            <AnimatePresence mode="wait">
+        <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-end px-5 py-7 sm:px-10 sm:py-9">
+          {/* Centered "Love You ❤️" glowing inside the heart constellation (Scene 07) */}
+          <AnimatePresence>
+            {activeScene === 6 && (
               <motion.div
-                key={activeScene}
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 0.88, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.5 }}
-                className="rounded-full border border-[#ead3b1]/20 bg-[#12050d]/68 px-4 py-1.5 backdrop-blur-md"
+                key="heart-center-love"
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{
+                  opacity: 1,
+                  scale: [1, 1.05, 1],
+                }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{
+                  opacity: { duration: 1.0, ease: EASE_CINEMATIC },
+                  scale: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
+                }}
+                className="pointer-events-none fixed inset-x-0 top-[29%] z-20 flex -translate-y-1/2 flex-col items-center justify-center text-center sm:top-[31%]"
               >
-                <span className="text-[10px] font-medium tracking-[0.28em] text-[#ead3b1] uppercase sm:text-[11px]">
-                  {FILM_SCENES[activeScene]?.code} —{" "}
-                  {FILM_SCENES[activeScene]?.title}
-                </span>
+                <div className="relative px-6 py-3">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(216,154,167,0.32)_0%,transparent_72%)] blur-xl"
+                  />
+                  <p className="relative font-serif text-3xl font-light italic tracking-wide text-[#faf4f0] drop-shadow-[0_4px_24px_rgba(243,198,207,0.65)] sm:text-5xl">
+                    Love You <span className="not-italic">❤️</span>
+                  </p>
+                </div>
               </motion.div>
-            </AnimatePresence>
-          </div>
+            )}
+          </AnimatePresence>
 
           {/* Bottom Poetic Quotes & Interactive Controls */}
           <div className="flex flex-col items-center gap-3 text-center">
