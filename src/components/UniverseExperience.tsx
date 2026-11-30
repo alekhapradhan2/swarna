@@ -148,7 +148,7 @@ export function UniverseExperience() {
 
     const ctx = gsap.context(() => {
       gsap.to(filmStateRef.current, {
-        progress: 6,
+        progress: 7,
         ease: "none",
         scrollTrigger: {
           trigger: scrollTrackRef.current,
@@ -156,7 +156,7 @@ export function UniverseExperience() {
           end: "bottom bottom",
           scrub: prefersReducedMotion ? 0 : 0.85,
           onUpdate: (self) => {
-            const p = self.progress * 6;
+            const p = self.progress * 7;
             filmStateRef.current.progress = p;
             setFilmProgress(p);
             const sceneIdx = Math.min(
@@ -181,7 +181,7 @@ export function UniverseExperience() {
     const clamped = Math.min(FILM_SCENES.length - 1, Math.max(0, sceneIndex));
     const maxScroll =
       document.documentElement.scrollHeight - window.innerHeight;
-    const targetY = (clamped / 6) * Math.max(0, maxScroll);
+    const targetY = (clamped / 7) * Math.max(0, maxScroll);
 
     if (lenisRef.current) {
       lenisRef.current.scrollTo(targetY, { duration: 1.4 });
@@ -309,7 +309,7 @@ export function UniverseExperience() {
           className="pointer-events-none fixed top-0 right-0 left-0 z-40 h-[2px] bg-[#faf4f0]/10"
         >
           <div
-            style={{ width: `${(filmProgress / 6) * 100}%` }}
+            style={{ width: `${(filmProgress / 7) * 100}%` }}
             className="h-full bg-gradient-to-r from-[#d89aa7] via-[#ead3b1] to-[#f3c6cf] shadow-[0_0_12px_rgba(234,211,177,0.85)] transition-[width] duration-75"
           />
         </div>

@@ -109,7 +109,7 @@ export function Atmosphere3D({
     const mat = heartMatRef.current;
     const heartGroup = heartGroupRef.current;
     if (mat && heartGroup) {
-      const showHeart = clamp((fs.progress - 5.25) / 0.65, 0, 1);
+      const showHeart = clamp((fs.progress - 6.25) / 0.65, 0, 1);
       mat.opacity = lerp(mat.opacity, showHeart * 0.45, dt * 4);
       heartGroup.visible = mat.opacity > 0.01;
       if (!reducedMotion && heartGroup.visible) {

@@ -18,6 +18,7 @@ const FLYING_MESSAGES = [
   "How cute you are",
   "How beautiful you are",
   "Your smile is my whole world to me",
+  "You are my Laxmi ❤️",
   "Simply radiant, Swarna",
   "So effortlessly pretty",
   "My favourite person",

@@ -15,7 +15,8 @@ export const FILM_SCENES: SceneMetadata[] = [
   { id: "scene-04", index: 3, code: "SCENE 04", title: "The Floating Galaxy" },
   { id: "scene-05", index: 4, code: "SCENE 05", title: "The Cinematic Portrait" },
   { id: "scene-06", index: 5, code: "SCENE 06", title: "The Memory Journey" },
-  { id: "scene-07", index: 6, code: "SCENE 07", title: "The Final Universe" },
+  { id: "scene-07", index: 6, code: "SCENE 07", title: "My Laxmi" },
+  { id: "scene-08", index: 7, code: "SCENE 08", title: "The Final Universe" },
 ];
 
 export const siteConfig = {
@@ -109,7 +110,13 @@ export const siteConfig = {
     ],
   },
   scene07: {
-    eyebrow: "SCENE 07 — THE FINAL UNIVERSE",
+    headline: "You are my Laxmi",
+    caption:
+      "Grace, light, and every quiet blessing in my life begins with you.",
+    whisper: "Always my greatest blessing, Swarna.",
+  },
+  scene08: {
+    eyebrow: "SCENE 08 — THE FINAL UNIVERSE",
     primaryLine: "Out of all the stars in this universe, you're my favourite.",
     secondaryLine: "If I could choose again, I'd still choose you.",
     signature: `With all my love,\n${MY_NAME}`,

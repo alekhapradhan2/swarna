@@ -142,9 +142,86 @@ export function FilmOverlayUI({
       {/* SCENES 02 - 07 CINEMATIC HUD (Visible after Enter) */}
       {entered && (
         <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-end px-5 py-7 sm:px-10 sm:py-9">
-          {/* Animated "Love You ❤️" emerging inside the heart constellation (Scene 07) */}
+          {/* Animated "You are my Laxmi ❤️" inside Golden Halo Crown (Scene 07) */}
           <AnimatePresence>
             {activeScene === 6 && (
+              <motion.div
+                key="laxmi-center-halo"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, scale: 0.92 }}
+                transition={{ duration: 0.6 }}
+                className="pointer-events-none fixed inset-x-0 top-[36%] z-20 flex -translate-y-1/2 flex-col items-center justify-center px-6 text-center sm:top-[38%]"
+              >
+                <div className="relative flex flex-col items-center justify-center px-8 py-5">
+                  <motion.div
+                    aria-hidden="true"
+                    initial={{ scale: 0.2, opacity: 0 }}
+                    animate={{
+                      scale: [0.4, 1.25, 1.0, 1.15, 1.0],
+                      opacity: [0, 0.85, 0.5, 0.72, 0.5],
+                    }}
+                    transition={{
+                      duration: 4,
+                      repeat: Infinity,
+                      repeatType: "mirror",
+                      ease: "easeInOut",
+                    }}
+                    className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(234,211,177,0.42)_0%,rgba(216,154,167,0.22)_45%,transparent_72%)] blur-2xl"
+                  />
+
+                  <motion.div
+                    initial={{
+                      opacity: 0,
+                      y: 20,
+                      scale: 0.78,
+                      filter: "blur(10px)",
+                    }}
+                    animate={{
+                      opacity: 1,
+                      y: [0, -4, 0],
+                      scale: 1,
+                      filter: "blur(0px)",
+                    }}
+                    transition={{
+                      opacity: { duration: 1.0, delay: 0.15, ease: EASE_CINEMATIC },
+                      scale: { duration: 1.1, delay: 0.15, ease: EASE_CINEMATIC },
+                      filter: { duration: 1.0, delay: 0.15, ease: EASE_CINEMATIC },
+                      y: {
+                        duration: 3.4,
+                        delay: 1.2,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      },
+                    }}
+                    className="relative flex flex-wrap items-center justify-center gap-2.5 font-serif text-3xl font-light italic text-[#faf4f0] drop-shadow-[0_4px_26px_rgba(234,211,177,0.75)] sm:text-5xl md:text-6xl"
+                  >
+                    <span>{siteConfig.scene07.headline}</span>
+                    <motion.span
+                      initial={{ scale: 0 }}
+                      animate={{
+                        scale: [0, 1.35, 0.92, 1.22, 1, 1.16, 1],
+                      }}
+                      transition={{
+                        duration: 2.6,
+                        delay: 0.4,
+                        repeat: Infinity,
+                        repeatDelay: 0.8,
+                        ease: "easeInOut",
+                      }}
+                      className="inline-block not-italic"
+                    >
+                      ❤️
+                    </motion.span>
+                  </motion.div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Animated "Love You ❤️" emerging inside the heart constellation (Scene 08) */}
+          <AnimatePresence>
+            {activeScene === 7 && (
               <motion.div
                 key="heart-center-love"
                 initial={{ opacity: 0 }}
@@ -401,7 +478,25 @@ export function FilmOverlayUI({
 
               {activeScene === 6 && (
                 <motion.div
-                  key="hud-s7"
+                  key="hud-s7-laxmi"
+                  initial={{ opacity: 0, y: 18, filter: "blur(5px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
+                  transition={{ duration: 0.7, ease: EASE_CINEMATIC }}
+                  className="max-w-xl rounded-2xl border border-[#ead3b1]/22 bg-[#0b0309]/68 px-6 py-4 backdrop-blur-md"
+                >
+                  <p className="font-serif text-lg leading-relaxed font-light italic text-[#faf4f0]/92 sm:text-2xl">
+                    &ldquo;{siteConfig.scene07.caption}&rdquo;
+                  </p>
+                  <p className="mt-1.5 font-script text-xl text-[#ead3b1]">
+                    {siteConfig.scene07.whisper}
+                  </p>
+                </motion.div>
+              )}
+
+              {activeScene === 7 && (
+                <motion.div
+                  key="hud-s8"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
@@ -409,10 +504,10 @@ export function FilmOverlayUI({
                   className="pointer-events-auto mb-2 flex max-w-2xl flex-col items-center rounded-3xl border border-[#ead3b1]/22 bg-[#0a0308]/72 px-6 py-5 backdrop-blur-md shadow-[0_24px_75px_rgba(0,0,0,0.65)] sm:px-9 sm:py-6"
                 >
                   <h2 className="font-serif text-2xl leading-snug font-light text-[#faf4f0] sm:text-4xl">
-                    {siteConfig.scene07.primaryLine}
+                    {siteConfig.scene08.primaryLine}
                   </h2>
                   <p className="mt-2 font-serif text-lg font-light italic text-[#f3c6cf] sm:text-xl">
-                    {siteConfig.scene07.secondaryLine}
+                    {siteConfig.scene08.secondaryLine}
                   </p>
                   <p className="mt-2 font-script text-xl text-[#ead3b1]">
                     — {siteConfig.myName}
@@ -421,7 +516,7 @@ export function FilmOverlayUI({
                   <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                     <MagneticButton onClick={onReplay} className="px-6 py-2.5">
                       <RotateCcw className="h-3.5 w-3.5 text-[#ead3b1]" />
-                      <span>{siteConfig.scene07.cta}</span>
+                      <span>{siteConfig.scene08.cta}</span>
                     </MagneticButton>
                   </div>
                 </motion.div>

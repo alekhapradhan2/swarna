@@ -247,7 +247,35 @@ function getJourneyPose(
 }
 
 /**
- * Scene 07: The Final Universe (3D Glowing Heart-Shaped Constellation)
+ * Scene 07: Golden Halo Crown ("You are my Laxmi ❤️")
+ */
+function getHaloCrownPose(
+  idx: number,
+  total: number,
+  time: number,
+  isMobile: boolean
+): CardPose {
+  const layer = idx % 2;
+  const angle = (idx / total) * Math.PI * 2 * 2.0 + time * (layer === 0 ? 0.08 : -0.06);
+  const rxRadius = (layer === 0 ? 4.6 : 6.4) * (isMobile ? 0.68 : 1.0);
+  const ryRadius = (layer === 0 ? 2.8 : 3.9) * (isMobile ? 0.85 : 1.0);
+
+  return {
+    x: Math.cos(angle) * rxRadius,
+    y: Math.sin(angle) * ryRadius + (isMobile ? 0.45 : 0.25),
+    z: Math.sin(angle * 2) * 1.4 - 2.6 - layer * 1.2,
+    rx: Math.sin(time * 0.4 + idx) * 0.05,
+    ry: -Math.cos(angle) * 0.16,
+    rz: Math.sin(angle) * 0.04,
+    scale: (layer === 0 ? 0.46 : 0.38) * (isMobile ? 0.78 : 0.94),
+    opacity: layer === 0 ? 0.92 : 0.62,
+    softness: layer * 0.18,
+    glow: 0.48 + Math.sin(time * 1.4 + idx * 0.3) * 0.15,
+  };
+}
+
+/**
+ * Scene 08: The Final Universe (3D Glowing Heart-Shaped Constellation)
  */
 function getHeartConstellationPose(
   idx: number,
@@ -318,8 +346,8 @@ export function computeCardPose(
     return getIntroExplosionPose(idx, total, explosionBurst, time, isMobile);
   }
 
-  const p = clamp(filmProgress, 0, 6);
-  const seg = Math.min(Math.floor(p), 5);
+  const p = clamp(filmProgress, 0, 7);
+  const seg = Math.min(Math.floor(p), 6);
   const localT = smoothstep(0, 1, p - seg);
 
   const poseForSegment = (s: number): CardPose => {
@@ -337,6 +365,8 @@ export function computeCardPose(
       case 5:
         return getJourneyPose(idx, total, clamp(p - 4.5, 0, 1), time, isMobile);
       case 6:
+        return getHaloCrownPose(idx, total, time, isMobile);
+      case 7:
       default:
         return getHeartConstellationPose(idx, total, time, isMobile);
     }
@@ -365,8 +395,8 @@ export function computeCameraPose(
     };
   }
 
-  const p = clamp(filmProgress, 0, 6);
-  const seg = Math.min(Math.floor(p), 5);
+  const p = clamp(filmProgress, 0, 7);
+  const seg = Math.min(Math.floor(p), 6);
   const localT = smoothstep(0, 1, p - seg);
 
   const camForScene = (s: number): CameraPose => {
@@ -436,6 +466,16 @@ export function computeCameraPose(
         };
       }
       case 6:
+        return {
+          x: Math.sin(time * 0.2) * 0.35,
+          y: isMobile ? 0.2 : 0.1,
+          z: isMobile ? 13.8 : 10.8,
+          lookX: 0,
+          lookY: isMobile ? 0.2 : 0.1,
+          lookZ: -2.2,
+          roll: 0,
+        };
+      case 7:
       default:
         return {
           x: Math.sin(time * 0.18) * 0.4,
