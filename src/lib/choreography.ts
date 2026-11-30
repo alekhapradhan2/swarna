@@ -56,7 +56,7 @@ function lerpCamera(a: CameraPose, b: CameraPose, t: number): CameraPose {
 }
 
 /**
- * Scene 01 (Intro before Enter) & Scene 02 (Photo Explosion)
+ * Scene 01 (Intro before Enter) & Scene 02 (Spiral Universe around "Your smile is my whole world to me")
  */
 function getIntroExplosionPose(
   idx: number,
@@ -65,45 +65,62 @@ function getIntroExplosionPose(
   time: number,
   isMobile: boolean
 ): CardPose {
-  // Lead photograph emerges from darkness and holds center before bursting
+  // Lead smiling photograph sits at the glowing galactic core
   if (idx === 0) {
     const arrive = clamp(explosion * 1.4, 0, 1);
-    const driftBack = smoothstep(0.35, 1.0, explosion);
+    const settleCore = smoothstep(0.35, 1.0, explosion);
     return {
-      x: lerp(0, isMobile ? -0.9 : -1.5, driftBack),
-      y: lerp(0, 0.25, driftBack) + Math.sin(time * 0.7) * 0.08,
-      z: lerp(0.5, -0.4, driftBack),
-      rx: Math.sin(time * 0.45) * 0.04,
-      ry: lerp(0.06, 0.18, arrive) + Math.cos(time * 0.4) * 0.05,
+      x: 0,
+      y: lerp(0, isMobile ? 0.55 : 0.3, settleCore) + Math.sin(time * 0.7) * 0.07,
+      z: lerp(0.5, -0.35, settleCore),
+      rx: Math.sin(time * 0.45) * 0.03,
+      ry: lerp(0.06, 0.08, arrive) + Math.cos(time * 0.4) * 0.04,
       rz: 0,
-      scale: lerp(isMobile ? 1.18 : 1.38, isMobile ? 0.88 : 1.05, driftBack),
+      scale: lerp(isMobile ? 1.18 : 1.38, isMobile ? 0.88 : 1.08, settleCore),
       opacity: 1,
       softness: 0,
-      glow: lerp(0.75, 0.35, driftBack),
+      glow: lerp(0.75, 0.82, settleCore),
     };
   }
 
-  // Remaining photos start hidden behind lead card, then burst outward into 3D space
-  const angle = (idx / Math.max(1, total - 1)) * Math.PI * 2 * 4.2;
-  const radius = (2.0 + seededRandom(idx + 31) * 6.2) * (isMobile ? 0.65 : 1.08);
-  const targetX = Math.cos(angle) * radius;
+  // Remaining photos burst outward into a 3-arm tilted 3D Spiral Galaxy Universe
+  const arm = idx % 3;
+  const armIndex = Math.floor((idx - 1) / 3);
+  const perArm = Math.max(1, Math.ceil((total - 1) / 3));
+  const u = armIndex / perArm; // 0 (inner core) -> 1 (outer spiral tip)
+
+  const armBaseAngle = arm * ((Math.PI * 2) / 3);
+  const spiralAngle =
+    armBaseAngle + u * Math.PI * 2.2 + time * 0.085 + (seededRandom(idx + 31) - 0.5) * 0.22;
+  const radius = (1.75 + u * 6.9) * (isMobile ? 0.64 : 1.04);
+
+  const flatX = Math.cos(spiralAngle) * radius;
+  const flatZ = Math.sin(spiralAngle) * radius;
+
+  // Tilt the spiral galaxy disc toward the camera so all 3 spiral arms read clearly
+  const targetX = flatX;
   const targetY =
-    (Math.sin(angle) * radius * 0.62 + (seededRandom(idx + 71) - 0.5) * 3.0) *
-    (isMobile ? 1.12 : 1);
-  const targetZ = -0.8 - seededRandom(idx + 113) * 11.5 + (idx % 4) * 0.65;
+    flatZ * (isMobile ? 0.62 : 0.52) +
+    (isMobile ? 0.45 : 0.25) +
+    (seededRandom(idx + 71) - 0.5) * 0.45;
+  const targetZ = -1.9 + flatZ * 0.72 - u * 1.4;
 
   const burst = smoothstep(0.04, 0.95, explosion);
   return {
-    x: lerp(0, targetX, burst) + Math.sin(time * 0.4 + idx) * 0.12 * burst,
-    y: lerp(0, targetY, burst) + Math.cos(time * 0.35 + idx) * 0.12 * burst,
+    x: lerp(0, targetX, burst) + Math.sin(time * 0.4 + idx) * 0.08 * burst,
+    y: lerp(0, targetY, burst) + Math.cos(time * 0.35 + idx) * 0.08 * burst,
     z: lerp(-1.8, targetZ, burst),
-    rx: lerp(0, (seededRandom(idx + 151) - 0.5) * 0.28, burst),
-    ry: lerp(0, (seededRandom(idx + 191) - 0.5) * 0.48, burst),
-    rz: lerp(0, (seededRandom(idx + 231) - 0.5) * 0.18, burst),
-    scale: lerp(0.16, (0.5 + seededRandom(idx + 271) * 0.42) * (isMobile ? 0.78 : 0.95), burst),
-    opacity: smoothstep(0.02, 0.35, explosion) * 0.95,
-    softness: lerp(0.8, 0.08, burst),
-    glow: lerp(0.9, 0.25, burst),
+    rx: lerp(0, -0.18 + Math.sin(spiralAngle) * 0.08, burst),
+    ry: lerp(0, -Math.cos(spiralAngle) * 0.18, burst),
+    rz: lerp(0, Math.sin(spiralAngle) * 0.06, burst),
+    scale: lerp(
+      0.16,
+      (0.56 - u * 0.16) * (isMobile ? 0.76 : 0.94),
+      burst
+    ),
+    opacity: smoothstep(0.02, 0.35, explosion) * (0.95 - u * 0.12),
+    softness: lerp(0.8, u * 0.12, burst),
+    glow: lerp(0.9, 0.42 + (1 - u) * 0.22, burst),
   };
 }
 
@@ -217,7 +234,8 @@ function getPortraitPose(
 }
 
 /**
- * Scene 06: The Memory Journey (Ascending 3D Spiral & Expanding Beats)
+ * Scene 06: The Real Galaxy ("Your Smile Is My Whole World To Me")
+ * 4 sweeping logarithmic Milky Way arms + glowing galactic core, rotating smoothly on scroll.
  */
 function getJourneyPose(
   idx: number,
@@ -226,23 +244,58 @@ function getJourneyPose(
   time: number,
   isMobile: boolean
 ): CardPose {
-  const spiralAngle = idx * 0.48 + journeyT * Math.PI * 2.2 + time * 0.06;
-  const radius = (2.7 + (idx % 4) * 0.72) * (isMobile ? 0.74 : 1);
-  const y = (idx - total / 2) * 0.24 + (journeyT - 0.5) * -6.5;
+  // Lead smiling portrait shines right at the galactic core
+  if (idx === 0) {
+    return {
+      x: 0,
+      y: (isMobile ? 0.65 : 0.45) + Math.sin(time * 0.6) * 0.06,
+      z: -0.6,
+      rx: Math.sin(time * 0.4) * 0.03,
+      ry: Math.cos(time * 0.35) * 0.05,
+      rz: 0,
+      scale: isMobile ? 0.92 : 1.12,
+      opacity: 1,
+      softness: 0,
+      glow: 0.92,
+    };
+  }
 
-  const centerFocus = clamp(1 - Math.abs(y) / 5.2, 0, 1);
+  const arm = (idx - 1) % 4;
+  const armIndex = Math.floor((idx - 1) / 4);
+  const perArm = Math.max(1, Math.ceil((total - 1) / 4));
+  const u = armIndex / perArm; // 0 (inner core) -> 1 (outer spiral rim)
+
+  const armAngle =
+    arm * (Math.PI / 2) +
+    u * Math.PI * 2.45 +
+    journeyT * 0.95 +
+    time * 0.055 +
+    (seededRandom(idx + 503) - 0.5) * 0.2;
+  const radius = (1.65 + Math.pow(u, 0.88) * 8.4) * (isMobile ? 0.62 : 1.02);
+
+  const flatX = Math.cos(armAngle) * radius;
+  const flatZ = Math.sin(armAngle) * radius;
+
+  // Tilted galactic plane (~30 deg pitch + ~8 deg roll) so the full spiral galaxy shines
+  const x = flatX;
+  const y =
+    flatZ * (isMobile ? 0.56 : 0.46) +
+    flatX * 0.12 +
+    (isMobile ? 0.6 : 0.4) +
+    (seededRandom(idx + 607) - 0.5) * 0.36;
+  const z = -2.4 + flatZ * 0.8 - u * 1.4;
 
   return {
-    x: Math.cos(spiralAngle) * radius,
+    x,
     y,
-    z: Math.sin(spiralAngle) * radius - 1.5 + centerFocus * 1.4,
-    rx: Math.sin(spiralAngle) * 0.07,
-    ry: -spiralAngle + Math.PI * 0.5,
-    rz: 0,
-    scale: (0.54 + centerFocus * 0.28) * (isMobile ? 0.8 : 0.94),
-    opacity: 0.22 + centerFocus * 0.78,
-    softness: (1 - centerFocus) * 0.45,
-    glow: 0.16 + centerFocus * 0.42,
+    z,
+    rx: -0.18 + Math.sin(armAngle) * 0.05,
+    ry: -Math.cos(armAngle) * 0.14,
+    rz: 0.06 + Math.sin(armAngle) * 0.04,
+    scale: (0.54 - u * 0.17) * (isMobile ? 0.78 : 0.94),
+    opacity: 0.96 - u * 0.14,
+    softness: u * 0.14,
+    glow: 0.35 + (1 - u) * 0.4,
   };
 }
 
@@ -413,13 +466,13 @@ export function computeCameraPose(
         };
       case 1:
         return {
-          x: Math.sin(time * 0.28) * 0.7,
-          y: Math.cos(time * 0.24) * 0.35,
-          z: isMobile ? 9.4 : 7.4,
+          x: Math.sin(time * 0.24) * 0.45,
+          y: (isMobile ? 0.45 : 0.25) + Math.cos(time * 0.2) * 0.25,
+          z: isMobile ? 11.8 : 9.4,
           lookX: 0,
-          lookY: 0,
-          lookZ: -2,
-          roll: Math.sin(time * 0.2) * 0.03,
+          lookY: isMobile ? 0.35 : 0.2,
+          lookZ: -1.8,
+          roll: Math.sin(time * 0.18) * 0.025,
         };
       case 2:
         return {
@@ -456,13 +509,13 @@ export function computeCameraPose(
       case 5: {
         const jt = clamp(p - 4.5, 0, 1);
         return {
-          x: Math.sin(jt * Math.PI * 1.4) * (isMobile ? 2.2 : 3.2),
-          y: (jt - 0.5) * -1.4,
-          z: isMobile ? 9.8 : 8.2,
+          x: Math.sin(jt * Math.PI * 0.8 + time * 0.14) * (isMobile ? 0.65 : 1.15),
+          y: (isMobile ? 0.75 : 0.55) + Math.cos(jt * Math.PI) * 0.25,
+          z: isMobile ? 13.6 : 10.6,
           lookX: 0,
-          lookY: 0,
-          lookZ: -1.5,
-          roll: Math.sin(jt * Math.PI) * 0.03,
+          lookY: isMobile ? 0.5 : 0.35,
+          lookZ: -2.0,
+          roll: 0.04,
         };
       }
       case 6:

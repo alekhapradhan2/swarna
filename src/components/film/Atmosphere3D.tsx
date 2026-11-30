@@ -24,6 +24,10 @@ export function Atmosphere3D({
   reducedMotion,
 }: Atmosphere3DProps) {
   const starsRef = useRef<THREE.Points>(null);
+  const spiralGroupRef = useRef<THREE.Group>(null);
+  const spiralMatRef = useRef<THREE.PointsMaterial | null>(null);
+  const milkyWayGroupRef = useRef<THREE.Group>(null);
+  const milkyWayMatRef = useRef<THREE.PointsMaterial | null>(null);
   const heartGroupRef = useRef<THREE.Group>(null);
   const heartMatRef = useRef<THREE.LineBasicMaterial | null>(null);
 
@@ -38,6 +42,128 @@ export function Atmosphere3D({
     }
     return arr;
   }, [starCount]);
+
+  // Mount 3-arm glowing spiral galaxy stardust for Scene 02 ("Your smile is my whole world to me")
+  useEffect(() => {
+    const group = spiralGroupRef.current;
+    if (!group) return;
+
+    const dustCount = isMobile ? 320 : 560;
+    const positions = new Float32Array(dustCount * 3);
+    const colors = new Float32Array(dustCount * 3);
+    const cRose = new THREE.Color("#f3c6cf");
+    const cGold = new THREE.Color("#ead3b1");
+
+    for (let i = 0; i < dustCount; i++) {
+      const arm = i % 3;
+      const u = seededRandom(i + 401);
+      const armAngle = arm * ((Math.PI * 2) / 3);
+      const angle = armAngle + u * Math.PI * 2.2 + (seededRandom(i + 501) - 0.5) * 0.45;
+      const radius = (1.3 + u * 7.6) * (isMobile ? 0.65 : 1.06);
+
+      const flatX = Math.cos(angle) * radius;
+      const flatZ = Math.sin(angle) * radius;
+
+      positions[i * 3] = flatX;
+      positions[i * 3 + 1] = flatZ * (isMobile ? 0.62 : 0.52) + (isMobile ? 0.45 : 0.25) + (seededRandom(i + 601) - 0.5) * 0.55;
+      positions[i * 3 + 2] = -1.9 + flatZ * 0.72 - u * 1.4;
+
+      const mixColor = cRose.clone().lerp(cGold, seededRandom(i + 709));
+      colors[i * 3] = mixColor.r;
+      colors[i * 3 + 1] = mixColor.g;
+      colors[i * 3 + 2] = mixColor.b;
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+
+    const material = new THREE.PointsMaterial({
+      size: isMobile ? 0.08 : 0.065,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0,
+      sizeAttenuation: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+
+    const points = new THREE.Points(geometry, material);
+    spiralMatRef.current = material;
+    group.add(points);
+
+    return () => {
+      group.remove(points);
+      spiralMatRef.current = null;
+      geometry.dispose();
+      material.dispose();
+    };
+  }, [isMobile]);
+
+  // Mount 4-arm glowing Milky Way nebula dust for Scene 06 ("Your Smile Is My Whole World To Me")
+  useEffect(() => {
+    const group = milkyWayGroupRef.current;
+    if (!group) return;
+
+    const dustCount = isMobile ? 480 : 880;
+    const positions = new Float32Array(dustCount * 3);
+    const colors = new Float32Array(dustCount * 3);
+    const cCore = new THREE.Color("#f7e7ce");
+    const cMid = new THREE.Color("#f3c6cf");
+    const cOuter = new THREE.Color("#b695c0");
+
+    for (let i = 0; i < dustCount; i++) {
+      const arm = i % 4;
+      const u = seededRandom(i + 911);
+      const scatter = (seededRandom(i + 1013) - 0.5) * (0.28 + u * 0.45);
+      const angle = arm * (Math.PI / 2) + u * Math.PI * 2.45 + scatter;
+      const radius = (0.7 + Math.pow(u, 0.85) * 9.0) * (isMobile ? 0.62 : 1.04);
+
+      const flatX = Math.cos(angle) * radius;
+      const flatZ = Math.sin(angle) * radius;
+
+      positions[i * 3] = flatX;
+      positions[i * 3 + 1] =
+        flatZ * (isMobile ? 0.56 : 0.46) +
+        flatX * 0.12 +
+        (isMobile ? 0.6 : 0.4) +
+        (seededRandom(i + 1117) - 0.5) * 0.48;
+      positions[i * 3 + 2] = -2.4 + flatZ * 0.8 - u * 1.4;
+
+      const mixColor =
+        u < 0.35
+          ? cCore.clone().lerp(cMid, u / 0.35)
+          : cMid.clone().lerp(cOuter, (u - 0.35) / 0.65);
+      colors[i * 3] = mixColor.r;
+      colors[i * 3 + 1] = mixColor.g;
+      colors[i * 3 + 2] = mixColor.b;
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+
+    const material = new THREE.PointsMaterial({
+      size: isMobile ? 0.085 : 0.068,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0,
+      sizeAttenuation: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+
+    const points = new THREE.Points(geometry, material);
+    milkyWayMatRef.current = material;
+    group.add(points);
+
+    return () => {
+      group.remove(points);
+      milkyWayMatRef.current = null;
+      geometry.dispose();
+      material.dispose();
+    };
+  }, [isMobile]);
 
   // Mount glowing heart constellation LineLoop cleanly via ref
   useEffect(() => {
@@ -106,6 +232,32 @@ export function Atmosphere3D({
       );
     }
 
+    const spiralMat = spiralMatRef.current;
+    const spiralGroup = spiralGroupRef.current;
+    if (spiralMat && spiralGroup) {
+      // Visible during Scene 02 spiral universe (explosionBurst -> progress ~ 1.65)
+      const fadeIn = clamp(fs.explosionBurst, 0, 1);
+      const fadeOut = 1 - clamp((fs.progress - 1.15) / 0.6, 0, 1);
+      const targetOpacity = fadeIn * fadeOut * 0.65;
+      spiralMat.opacity = lerp(spiralMat.opacity, targetOpacity, dt * 4);
+      spiralGroup.visible = spiralMat.opacity > 0.01;
+      if (!reducedMotion && spiralGroup.visible) {
+        spiralGroup.rotation.z = Math.sin(t * 0.08) * 0.04;
+      }
+    }
+
+    const milkyMat = milkyWayMatRef.current;
+    const milkyGroup = milkyWayGroupRef.current;
+    if (milkyMat && milkyGroup) {
+      const fadeIn = clamp((fs.progress - 4.3) / 0.6, 0, 1);
+      const fadeOut = 1 - clamp((fs.progress - 5.45) / 0.55, 0, 1);
+      milkyMat.opacity = lerp(milkyMat.opacity, fadeIn * fadeOut * 0.78, dt * 4);
+      milkyGroup.visible = milkyMat.opacity > 0.01;
+      if (!reducedMotion && milkyGroup.visible) {
+        milkyGroup.rotation.z = Math.sin(t * 0.1) * 0.03;
+      }
+    }
+
     const mat = heartMatRef.current;
     const heartGroup = heartGroupRef.current;
     if (mat && heartGroup) {
@@ -157,7 +309,13 @@ export function Atmosphere3D({
         color="#ead3b1"
       />
 
-      {/* Glowing golden-rose heart constellation ring (Scene 07) */}
+      {/* Glowing 3-arm spiral galaxy stardust (Scene 02) */}
+      <group ref={spiralGroupRef} />
+
+      {/* Glowing 4-arm Milky Way nebula dust (Scene 06) */}
+      <group ref={milkyWayGroupRef} />
+
+      {/* Glowing golden-rose heart constellation ring (Scene 08) */}
       <group ref={heartGroupRef} />
     </group>
   );
