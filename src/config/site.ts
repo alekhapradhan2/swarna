@@ -43,13 +43,14 @@ export const siteConfig = {
   scene02: {
     eyebrow: "SCENE 02 — THE AWAKENING",
     heading: "A constellation born from every frame of you.",
-    quote: "Your smile makes ordinary moments extraordinary.",
+    quote: "Your smile is my whole world to me.",
     subheading: "Scroll softly to travel forward",
   },
   scene03: {
     eyebrow: "SCENE 03 — INFINITE MEMORIES",
     heading: "Drifting through endless light.",
     quotes: [
+      "Your smile makes ordinary moments extraordinary.",
       "Some things are difficult to explain. You're one of my favourite feelings.",
       "There's something magical about simply being you.",
       "Every photograph here holds a quiet piece of my heart.",
