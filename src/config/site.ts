@@ -112,8 +112,8 @@ export const siteConfig = {
   scene07: {
     headline: "You are my Laxmi",
     caption:
-      "Grace, light, and every quiet blessing in my life begins with you.",
-    whisper: "Always my greatest blessing, Swarna.",
+      "You are my Laxmi—how could I ever use a bad word or slang for you?",
+    whisper: "Only love, respect, and gratitude for you, Swarna.",
   },
   scene08: {
     eyebrow: "SCENE 08 — THE FINAL UNIVERSE",
