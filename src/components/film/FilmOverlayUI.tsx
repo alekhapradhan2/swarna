@@ -142,7 +142,7 @@ export function FilmOverlayUI({
       {/* SCENES 02 - 07 CINEMATIC HUD (Visible after Enter) */}
       {entered && (
         <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-end px-5 py-7 sm:px-10 sm:py-9">
-          {/* Animated "You are my Laxmi ❤️" inside Golden Halo Crown (Scene 07) */}
+          {/* Animated "You are my Laxmi ❤️" + Lakshmi Footprints centered inside Golden Halo Crown (Scene 07) */}
           <AnimatePresence>
             {activeScene === 6 && (
               <motion.div
@@ -151,9 +151,9 @@ export function FilmOverlayUI({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, scale: 0.92 }}
                 transition={{ duration: 0.6 }}
-                className="pointer-events-none fixed inset-x-0 top-[36%] z-20 flex -translate-y-1/2 flex-col items-center justify-center px-6 text-center sm:top-[38%]"
+                className="pointer-events-none fixed inset-x-0 top-[47%] z-20 flex -translate-y-1/2 flex-col items-center justify-center px-6 text-center sm:top-[48%]"
               >
-                <div className="relative flex flex-col items-center justify-center px-8 py-5">
+                <div className="relative flex flex-col items-center justify-center gap-3 px-8 py-5">
                   <motion.div
                     aria-hidden="true"
                     initial={{ scale: 0.2, opacity: 0 }}
@@ -213,6 +213,40 @@ export function FilmOverlayUI({
                     >
                       ❤️
                     </motion.span>
+                  </motion.div>
+
+                  {/* Decorative Lakshmi Footprints right below "You are my Laxmi ❤️" */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 14, scale: 0.7 }}
+                    animate={{
+                      opacity: 1,
+                      y: [0, -5, 0],
+                      scale: [1, 1.06, 1],
+                    }}
+                    transition={{
+                      opacity: { duration: 0.9, delay: 0.55, ease: EASE_CINEMATIC },
+                      y: {
+                        duration: 3.2,
+                        delay: 1.1,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      },
+                      scale: {
+                        duration: 3.2,
+                        delay: 1.1,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      },
+                    }}
+                    className="relative h-12 w-12 sm:h-16 sm:w-16"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/lakshmi-cursor.png"
+                      alt="Decorative Lakshmi Footprints"
+                      draggable={false}
+                      className="h-full w-full object-contain drop-shadow-[0_0_18px_rgba(234,211,177,0.85)]"
+                    />
                   </motion.div>
                 </div>
               </motion.div>

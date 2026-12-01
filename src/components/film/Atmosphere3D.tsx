@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Sparkles } from "@react-three/drei";
 import * as THREE from "three";
@@ -24,6 +24,10 @@ export function Atmosphere3D({
   reducedMotion,
 }: Atmosphere3DProps) {
   const starsRef = useRef<THREE.Points>(null);
+  const footprintStarsRef = useRef<THREE.Points>(null);
+  const [footprintTexture, setFootprintTexture] = useState<THREE.Texture | null>(
+    null
+  );
   const spiralGroupRef = useRef<THREE.Group>(null);
   const spiralMatRef = useRef<THREE.PointsMaterial | null>(null);
   const milkyWayGroupRef = useRef<THREE.Group>(null);
@@ -32,6 +36,7 @@ export function Atmosphere3D({
   const heartMatRef = useRef<THREE.LineBasicMaterial | null>(null);
 
   const starCount = isMobile ? 220 : 420;
+  const footprintStarCount = isMobile ? 16 : 26;
 
   const starPositions = useMemo(() => {
     const arr = new Float32Array(starCount * 3);
@@ -42,6 +47,41 @@ export function Atmosphere3D({
     }
     return arr;
   }, [starCount]);
+
+  const footprintPositions = useMemo(() => {
+    const arr = new Float32Array(footprintStarCount * 3);
+    for (let i = 0; i < footprintStarCount; i++) {
+      arr[i * 3] = (seededRandom(i + 1201) - 0.5) * 26;
+      arr[i * 3 + 1] = (seededRandom(i + 1401) - 0.5) * 16;
+      arr[i * 3 + 2] = -10 + seededRandom(i + 1601) * 11;
+    }
+    return arr;
+  }, [footprintStarCount]);
+
+  // Load Lakshmi footprint texture for drifting background stars
+  useEffect(() => {
+    const loader = new THREE.TextureLoader();
+    let active = true;
+    let loadedTex: THREE.Texture | null = null;
+
+    loader.load("/images/lakshmi-cursor.png", (tex) => {
+      if (!active) {
+        tex.dispose();
+        return;
+      }
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      loadedTex = tex;
+      setFootprintTexture(tex);
+    });
+
+    return () => {
+      active = false;
+      loadedTex?.dispose();
+    };
+  }, []);
 
   // Mount 3-arm glowing spiral galaxy stardust for Scene 02 ("Your smile is my whole world to me")
   useEffect(() => {
@@ -232,6 +272,22 @@ export function Atmosphere3D({
       );
     }
 
+    if (footprintStarsRef.current && !reducedMotion) {
+      const targetRx = mouse?.active ? mouse.ny * 0.05 : 0;
+      const targetRy = mouse?.active ? mouse.nx * 0.07 : 0;
+      footprintStarsRef.current.rotation.y = lerp(
+        footprintStarsRef.current.rotation.y,
+        -t * 0.014 + targetRy,
+        dt * 1.8
+      );
+      footprintStarsRef.current.rotation.x = lerp(
+        footprintStarsRef.current.rotation.x,
+        Math.sin(t * 0.12) * 0.03 + targetRx,
+        dt * 1.8
+      );
+      footprintStarsRef.current.position.y = Math.sin(t * 0.25) * 0.45;
+    }
+
     const spiralMat = spiralMatRef.current;
     const spiralGroup = spiralGroupRef.current;
     if (spiralMat && spiralGroup) {
@@ -290,6 +346,28 @@ export function Atmosphere3D({
           depthWrite={false}
         />
       </points>
+
+      {/* Drifting 3D Lakshmi footprint stars in the deep background */}
+      {footprintTexture && (
+        <points ref={footprintStarsRef}>
+          <bufferGeometry>
+            <bufferAttribute
+              attach="attributes-position"
+              args={[footprintPositions, 3]}
+            />
+          </bufferGeometry>
+          <pointsMaterial
+            size={isMobile ? 1.45 : 1.25}
+            map={footprintTexture}
+            color="#faf4f0"
+            transparent
+            opacity={0.55}
+            alphaTest={0.05}
+            sizeAttenuation
+            depthWrite={false}
+          />
+        </points>
+      )}
 
       {/* Soft rose & champagne drifting cosmic dust */}
       <Sparkles
