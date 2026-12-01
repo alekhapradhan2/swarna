@@ -1,35 +1,32 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ChevronDown,
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   Maximize2,
   RotateCcw,
-  Shuffle,
-  Sparkles,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { DIARY_PAGES } from "@/config/diaryPages";
 import type { PhotoItem } from "@/config/photos";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { EASE_CINEMATIC } from "@/lib/animations";
+import { getAspectRatioClass } from "@/lib/utils";
 
 interface FilmOverlayUIProps {
   entered: boolean;
   introReady: boolean;
   flashLight: boolean;
-  activeScene: number;
-  filmProgress: number;
-  spotlightPhoto: PhotoItem;
+  activePage: number;
+  pageDirection: number;
   hoveredPhoto: PhotoItem | null;
   onEnter: () => void;
-  onShuffleCast: () => void;
-  onPrevPortrait: () => void;
-  onNextPortrait: () => void;
-  onExpandPortrait: () => void;
-  onJumpToScene: (sceneIndex: number) => void;
+  onJumpToPage: (pageIndex: number) => void;
+  onOpenViewer: (photo: PhotoItem) => void;
   onReplay: () => void;
 }
 
@@ -37,34 +34,20 @@ export function FilmOverlayUI({
   entered,
   introReady,
   flashLight,
-  activeScene,
-  filmProgress,
-  spotlightPhoto,
+  activePage,
+  pageDirection,
   hoveredPhoto,
   onEnter,
-  onShuffleCast,
-  onPrevPortrait,
-  onNextPortrait,
-  onExpandPortrait,
-  onJumpToScene,
+  onJumpToPage,
+  onOpenViewer,
   onReplay,
 }: FilmOverlayUIProps) {
-  // Synced note lines across scrolling scenes
-  const tunnelQuoteIdx = Math.min(
-    siteConfig.scene03.quotes.length - 1,
-    Math.max(0, Math.floor((filmProgress - 1.5) * 2.8))
-  );
-  const tunnelQuote = siteConfig.scene03.quotes[tunnelQuoteIdx];
-
-  const journeyBeatIdx = Math.min(
-    siteConfig.scene06.beats.length - 1,
-    Math.max(0, Math.floor((filmProgress - 4.4) * 3.6))
-  );
-  const currentBeat = siteConfig.scene06.beats[journeyBeatIdx];
+  const safeIdx = Math.min(DIARY_PAGES.length - 1, Math.max(0, activePage));
+  const currentPage = DIARY_PAGES[safeIdx];
 
   return (
     <>
-      {/* Radiant light flash during Scene 01 -> 02 burst */}
+      {/* Radiant champagne bloom during Cover -> Diary transition */}
       <AnimatePresence>
         {flashLight && (
           <motion.div
@@ -78,47 +61,47 @@ export function FilmOverlayUI({
         )}
       </AnimatePresence>
 
-      {/* SCENE 01 OVERLAY (Before clicking Enter) */}
+      {/* COVER OVERLAY (Before opening Today's Diary) */}
       <AnimatePresence>
         {!entered && (
           <motion.div
-            key="scene01-overlay"
+            key="diary-cover-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{
               opacity: 0,
-              transition: { duration: 0.9, ease: EASE_CINEMATIC },
+              transition: { duration: 0.85, ease: EASE_CINEMATIC },
             }}
             className="pointer-events-none fixed inset-0 z-30 flex flex-col items-center justify-between px-6 py-10 text-center sm:py-14"
           >
             <motion.p
               initial={{ opacity: 0, y: -8 }}
-              animate={introReady ? { opacity: 0.82, y: 0 } : { opacity: 0 }}
+              animate={introReady ? { opacity: 0.85, y: 0 } : { opacity: 0 }}
               transition={{ duration: 1.0, delay: 0.4 }}
               className="text-[11px] font-medium tracking-[0.36em] text-[#ead3b1] uppercase"
             >
-              {siteConfig.scene01.eyebrow}
+              {siteConfig.cover.eyebrow}
             </motion.p>
 
-            <div className="pointer-events-auto mb-2 flex max-w-2xl flex-col items-center rounded-3xl border border-[#ead3b1]/15 bg-[#0a0308]/62 px-6 py-6 backdrop-blur-md shadow-[0_24px_70px_rgba(0,0,0,0.65)] sm:px-10 sm:py-7">
+            <div className="pointer-events-auto mb-2 flex max-w-2xl flex-col items-center rounded-3xl border border-[#ead3b1]/20 bg-[#0a0308]/68 px-6 py-6 backdrop-blur-md shadow-[0_24px_70px_rgba(0,0,0,0.68)] sm:px-10 sm:py-7">
               <motion.p
                 initial={{ opacity: 0, y: 12 }}
                 animate={
                   introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }
                 }
-                transition={{ duration: 1.0, delay: 0.75, ease: EASE_CINEMATIC }}
+                transition={{ duration: 1.0, delay: 0.7, ease: EASE_CINEMATIC }}
                 className="font-serif text-xl leading-relaxed font-light italic text-[#faf4f0] sm:text-2xl md:text-3xl"
               >
-                &ldquo;{siteConfig.scene01.line1}&rdquo;
+                &ldquo;{siteConfig.cover.line1}&rdquo;
               </motion.p>
 
               <motion.p
                 initial={{ opacity: 0 }}
                 animate={introReady ? { opacity: 0.92 } : { opacity: 0 }}
-                transition={{ duration: 1.0, delay: 1.25 }}
+                transition={{ duration: 1.0, delay: 1.2 }}
                 className="mt-2.5 font-script text-xl text-[#f3c6cf] sm:text-2xl"
               >
-                {siteConfig.scene01.line2}
+                {siteConfig.cover.line2}
               </motion.p>
 
               <motion.div
@@ -126,12 +109,12 @@ export function FilmOverlayUI({
                 animate={
                   introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }
                 }
-                transition={{ duration: 0.9, delay: 1.65 }}
+                transition={{ duration: 0.9, delay: 1.6 }}
                 className="mt-6"
               >
                 <MagneticButton onClick={onEnter}>
-                  <Sparkles className="h-3.5 w-3.5 text-[#ead3b1]" />
-                  <span>{siteConfig.scene01.cta}</span>
+                  <BookOpen className="h-3.5 w-3.5 text-[#ead3b1]" />
+                  <span>{siteConfig.cover.cta}</span>
                 </MagneticButton>
               </motion.div>
             </div>
@@ -139,424 +122,182 @@ export function FilmOverlayUI({
         )}
       </AnimatePresence>
 
-      {/* SCENES 02 - 07 CINEMATIC HUD (Visible after Enter) */}
+      {/* INTERACTIVE 3D TURNING DIARY SPREAD (On Scroll, Every Page Switches Pic + Quote) */}
       {entered && (
-        <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-end px-5 py-7 sm:px-10 sm:py-9">
-          {/* Animated "You are my Laxmi ❤️" + Lakshmi Footprints centered inside Golden Halo Crown (Scene 07) */}
+        <div className="pointer-events-none fixed inset-0 z-20 flex flex-col items-center justify-center px-4 pt-16 pb-6 sm:px-8 sm:pt-10 sm:pb-10">
+          {/* Live hovered background 3D photo whisper */}
           <AnimatePresence>
-            {activeScene === 6 && (
+            {hoveredPhoto && (
               <motion.div
-                key="laxmi-center-halo"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, scale: 0.92 }}
-                transition={{ duration: 0.6 }}
-                className="pointer-events-none fixed inset-x-0 top-[47%] z-20 flex -translate-y-1/2 flex-col items-center justify-center px-6 text-center sm:top-[48%]"
+                key={hoveredPhoto.id}
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                className="mb-2 hidden rounded-full border border-[#f3c6cf]/35 bg-[#1b0713]/85 px-4 py-1 backdrop-blur-md sm:block"
               >
-                <div className="relative flex flex-col items-center justify-center gap-3 px-8 py-5">
-                  <motion.div
-                    aria-hidden="true"
-                    initial={{ scale: 0.2, opacity: 0 }}
-                    animate={{
-                      scale: [0.4, 1.25, 1.0, 1.15, 1.0],
-                      opacity: [0, 0.85, 0.5, 0.72, 0.5],
-                    }}
-                    transition={{
-                      duration: 4,
-                      repeat: Infinity,
-                      repeatType: "mirror",
-                      ease: "easeInOut",
-                    }}
-                    className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(234,211,177,0.42)_0%,rgba(216,154,167,0.22)_45%,transparent_72%)] blur-2xl"
-                  />
-
-                  <motion.div
-                    initial={{
-                      opacity: 0,
-                      y: 20,
-                      scale: 0.78,
-                      filter: "blur(10px)",
-                    }}
-                    animate={{
-                      opacity: 1,
-                      y: [0, -4, 0],
-                      scale: 1,
-                      filter: "blur(0px)",
-                    }}
-                    transition={{
-                      opacity: { duration: 1.0, delay: 0.15, ease: EASE_CINEMATIC },
-                      scale: { duration: 1.1, delay: 0.15, ease: EASE_CINEMATIC },
-                      filter: { duration: 1.0, delay: 0.15, ease: EASE_CINEMATIC },
-                      y: {
-                        duration: 3.4,
-                        delay: 1.2,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      },
-                    }}
-                    className="relative flex flex-wrap items-center justify-center gap-2.5 font-serif text-3xl font-light italic text-[#faf4f0] drop-shadow-[0_4px_26px_rgba(234,211,177,0.75)] sm:text-5xl md:text-6xl"
-                  >
-                    <span>{siteConfig.scene07.headline}</span>
-                    <motion.span
-                      initial={{ scale: 0 }}
-                      animate={{
-                        scale: [0, 1.35, 0.92, 1.22, 1, 1.16, 1],
-                      }}
-                      transition={{
-                        duration: 2.6,
-                        delay: 0.4,
-                        repeat: Infinity,
-                        repeatDelay: 0.8,
-                        ease: "easeInOut",
-                      }}
-                      className="inline-block not-italic"
-                    >
-                      ❤️
-                    </motion.span>
-                  </motion.div>
-
-                  {/* Decorative Lakshmi Footprints right below "You are my Laxmi ❤️" */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 14, scale: 0.7 }}
-                    animate={{
-                      opacity: 1,
-                      y: [0, -5, 0],
-                      scale: [1, 1.06, 1],
-                    }}
-                    transition={{
-                      opacity: { duration: 0.9, delay: 0.55, ease: EASE_CINEMATIC },
-                      y: {
-                        duration: 3.2,
-                        delay: 1.1,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      },
-                      scale: {
-                        duration: 3.2,
-                        delay: 1.1,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      },
-                    }}
-                    className="relative h-12 w-12 sm:h-16 sm:w-16"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/lakshmi-cursor.png"
-                      alt="Decorative Lakshmi Footprints"
-                      draggable={false}
-                      className="h-full w-full object-contain drop-shadow-[0_0_18px_rgba(234,211,177,0.85)]"
-                    />
-                  </motion.div>
-                </div>
+                <p className="font-serif text-xs italic text-[#faf4f0]">
+                  &ldquo;{hoveredPhoto.caption}&rdquo;
+                </p>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Animated "Love You ❤️" emerging inside the heart constellation (Scene 08) */}
-          <AnimatePresence>
-            {activeScene === 7 && (
-              <motion.div
-                key="heart-center-love"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.6 }}
-                className="pointer-events-none fixed inset-x-0 top-[29%] z-20 flex -translate-y-1/2 flex-col items-center justify-center text-center sm:top-[31%]"
+          {/* 3D Page-Flipping Diary Container */}
+          <div className="pointer-events-auto relative w-full max-w-[360px] perspective-[1800px] sm:max-w-3xl">
+            <AnimatePresence mode="wait" custom={pageDirection}>
+              <motion.article
+                key={currentPage.pageNumber}
+                custom={pageDirection}
+                initial={{
+                  opacity: 0,
+                  rotateY: pageDirection >= 0 ? 22 : -22,
+                  scale: 0.95,
+                  x: pageDirection >= 0 ? 36 : -36,
+                }}
+                animate={{
+                  opacity: 1,
+                  rotateY: 0,
+                  scale: 1,
+                  x: 0,
+                }}
+                exit={{
+                  opacity: 0,
+                  rotateY: pageDirection >= 0 ? -22 : 22,
+                  scale: 0.95,
+                  x: pageDirection >= 0 ? -36 : 36,
+                }}
+                transition={{ duration: 0.55, ease: EASE_CINEMATIC }}
+                style={{ transformStyle: "preserve-3d" }}
+                className="relative grid overflow-hidden rounded-3xl border border-[#ead3b1]/30 bg-gradient-to-br from-[#230b19]/84 via-[#150610]/88 to-[#0b0308]/92 shadow-[0_30px_90px_rgba(0,0,0,0.82),0_0_45px_rgba(216,154,167,0.16)] backdrop-blur-xl md:grid-cols-12"
               >
-                <div className="relative flex items-center justify-center px-8 py-4">
-                  {/* Expanding starburst rose-champagne aura */}
-                  <motion.div
-                    aria-hidden="true"
-                    initial={{ scale: 0.15, opacity: 0 }}
-                    animate={{
-                      scale: [0.25, 1.25, 1.0, 1.12, 1.0],
-                      opacity: [0, 0.85, 0.45, 0.7, 0.45],
-                    }}
-                    transition={{
-                      duration: 3.6,
-                      repeat: Infinity,
-                      repeatType: "mirror",
-                      ease: "easeInOut",
-                    }}
-                    className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(243,198,207,0.45)_0%,rgba(216,154,167,0.22)_45%,transparent_72%)] blur-xl"
-                  />
+                {/* Subtle Diary Spine Fold Shadow on Desktop */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-4 left-1/2 hidden w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#ead3b1]/25 to-transparent shadow-[0_0_24px_rgba(0,0,0,0.9)] md:block"
+                />
 
-                  {/* Animated blur-to-focus & letter-spacing condensation */}
-                  <motion.div
-                    initial={{
-                      opacity: 0,
-                      y: 22,
-                      scale: 0.72,
-                      letterSpacing: "0.28em",
-                      filter: "blur(10px)",
-                    }}
-                    animate={{
-                      opacity: 1,
-                      y: [0, -4, 0],
-                      scale: 1,
-                      letterSpacing: "0.04em",
-                      filter: "blur(0px)",
-                    }}
-                    transition={{
-                      opacity: { duration: 1.0, delay: 0.15, ease: EASE_CINEMATIC },
-                      scale: { duration: 1.1, delay: 0.15, ease: EASE_CINEMATIC },
-                      letterSpacing: {
-                        duration: 1.25,
-                        delay: 0.15,
-                        ease: EASE_CINEMATIC,
-                      },
-                      filter: { duration: 1.0, delay: 0.15, ease: EASE_CINEMATIC },
-                      y: {
-                        duration: 3.4,
-                        delay: 1.2,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      },
-                    }}
-                    className="relative flex items-center gap-2.5 font-serif text-3xl font-light italic text-[#faf4f0] drop-shadow-[0_4px_26px_rgba(243,198,207,0.75)] sm:text-5xl"
-                  >
-                    <span>Love You</span>
-                    {/* Animated double-heartbeat ❤️ */}
-                    <motion.span
-                      initial={{ scale: 0, rotate: -18 }}
-                      animate={{
-                        scale: [0, 1.38, 0.92, 1.22, 1, 1.18, 1, 1.12, 1],
-                        rotate: [0, 8, -4, 4, 0],
-                      }}
-                      transition={{
-                        duration: 2.6,
-                        delay: 0.45,
-                        repeat: Infinity,
-                        repeatDelay: 0.8,
-                        ease: "easeInOut",
-                      }}
-                      className="inline-block not-italic"
-                    >
-                      ❤️
-                    </motion.span>
-                  </motion.div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Bottom Poetic Note Lines & Interactive Controls */}
-          <div className="flex flex-col items-center gap-3 text-center">
-            {/* Live hovered photo quote whisper */}
-            <AnimatePresence>
-              {hoveredPhoto && activeScene !== 4 && (
-                <motion.div
-                  key={hoveredPhoto.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.25 }}
-                  className="rounded-full border border-[#f3c6cf]/35 bg-[#1b0713]/82 px-5 py-1.5 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.55)]"
-                >
-                  <p className="font-serif text-sm italic text-[#faf4f0] sm:text-base">
-                    &ldquo;{hoveredPhoto.caption}&rdquo;
-                  </p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <AnimatePresence mode="wait">
-              {activeScene <= 1 && (
-                <motion.div
-                  key="hud-s2"
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.7, ease: EASE_CINEMATIC }}
-                  className="pointer-events-auto max-w-xl rounded-2xl border border-[#ead3b1]/18 bg-[#0b0309]/65 px-6 py-4 backdrop-blur-md"
-                >
-                  <h2 className="font-serif text-2xl font-light text-[#faf4f0] sm:text-3xl">
-                    {siteConfig.scene02.heading}
-                  </h2>
-                  <p className="mt-1.5 font-serif text-base italic text-[#f3c6cf]/92 sm:text-lg">
-                    &ldquo;{siteConfig.scene02.quote}&rdquo;
-                  </p>
+                {/* Left / Top Page: Today's Photograph */}
+                <div className="relative flex flex-col items-center justify-center p-4 pb-2 sm:p-6 md:col-span-6 md:border-r md:border-[#ead3b1]/10">
                   <button
                     type="button"
-                    onClick={() => onJumpToScene(2)}
-                    className="mt-3 inline-flex cursor-pointer items-center gap-2 text-[10px] tracking-[0.26em] text-[#ead3b1]/85 uppercase hover:text-[#faf4f0]"
+                    onClick={() => onOpenViewer(currentPage.photo)}
+                    aria-label={`Expand diary photograph ${currentPage.pageNumber}`}
+                    className="group relative w-full max-w-[215px] cursor-pointer overflow-hidden rounded-2xl border border-[#ead3b1]/30 bg-[#12040c] p-1.5 shadow-[0_18px_45px_rgba(0,0,0,0.65)] transition-transform duration-500 hover:scale-[1.02] sm:max-w-[270px]"
                   >
-                    <span>{siteConfig.scene02.subheading}</span>
-                    <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
-                  </button>
-                </motion.div>
-              )}
-
-              {activeScene === 2 && (
-                <motion.div
-                  key={`hud-s3-${tunnelQuoteIdx}`}
-                  initial={{ opacity: 0, y: 18, filter: "blur(4px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
-                  transition={{ duration: 0.65, ease: EASE_CINEMATIC }}
-                  className="max-w-xl rounded-2xl border border-[#ead3b1]/18 bg-[#0b0309]/65 px-6 py-4 backdrop-blur-md"
-                >
-                  <p className="font-script text-lg text-[#ead3b1]">
-                    {siteConfig.scene03.heading},
-                  </p>
-                  <h2 className="mt-1 font-serif text-xl leading-snug font-light italic text-[#faf4f0] sm:text-2xl">
-                    &ldquo;{tunnelQuote}&rdquo;
-                  </h2>
-                </motion.div>
-              )}
-
-              {activeScene === 3 && (
-                <motion.div
-                  key="hud-s4"
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.7, ease: EASE_CINEMATIC }}
-                  className="pointer-events-auto flex max-w-xl flex-col items-center gap-2.5 rounded-2xl border border-[#ead3b1]/18 bg-[#0b0309]/68 px-6 py-4 backdrop-blur-md"
-                >
-                  <h2 className="font-serif text-lg leading-relaxed font-light italic text-[#faf4f0] sm:text-2xl">
-                    &ldquo;{siteConfig.scene04.heading}&rdquo;
-                  </h2>
-                  <div className="flex flex-wrap items-center justify-center gap-3">
-                    <span className="text-xs text-[#f3c6cf]/85">
-                      {siteConfig.scene04.subheading}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={onShuffleCast}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#ead3b1]/35 bg-[#240c1a]/80 px-3.5 py-1 text-[10px] tracking-[0.22em] text-[#ead3b1] uppercase transition-colors hover:border-[#ead3b1]/75"
+                    <div
+                      className={`relative w-full overflow-hidden rounded-xl ${getAspectRatioClass(
+                        currentPage.photo.aspect === "tall"
+                          ? "portrait"
+                          : currentPage.photo.aspect
+                      )}`}
                     >
-                      <Shuffle className="h-3 w-3" />
-                      <span>Shuffle Stars</span>
-                    </button>
-                  </div>
-                </motion.div>
-              )}
+                      <Image
+                        src={currentPage.photo.src}
+                        alt={currentPage.photo.alt}
+                        fill
+                        sizes="(max-width: 768px) 60vw, 270px"
+                        className="object-cover object-[50%_20%] transition-transform duration-700 group-hover:scale-105"
+                        priority
+                      />
+                    </div>
 
-              {activeScene === 4 && (
-                <motion.div
-                  key={`hud-s5-${spotlightPhoto.id}`}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.65, ease: EASE_CINEMATIC }}
-                  className="pointer-events-auto max-w-xl rounded-2xl border border-[#ead3b1]/22 bg-[#0b0309]/72 px-6 py-4 backdrop-blur-md"
-                >
-                  <p className="font-serif text-xl leading-snug font-light italic text-[#faf4f0] sm:text-2xl">
-                    &ldquo;{siteConfig.scene05.message}&rdquo;
-                  </p>
-                  <p className="mt-1.5 font-serif text-sm italic text-[#ead3b1]/90 sm:text-base">
-                    {spotlightPhoto.caption}
-                  </p>
-                  <p className="mt-1 font-script text-lg text-[#f3c6cf]">
-                    {siteConfig.scene05.whisper}
-                  </p>
-
-                  <div className="mt-3 flex items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      onClick={onPrevPortrait}
-                      aria-label="Previous portrait"
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#ead3b1]/30 bg-[#240c1a]/80 text-[#faf4f0] hover:border-[#ead3b1]"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onExpandPortrait}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#ead3b1]/30 bg-[#240c1a]/80 px-3.5 py-1 text-[10px] tracking-[0.2em] text-[#ead3b1] uppercase hover:border-[#ead3b1]"
-                    >
+                    <span className="absolute right-3 bottom-3 flex h-7 w-7 items-center justify-center rounded-full border border-[#ead3b1]/40 bg-[#12050d]/80 text-[#ead3b1] opacity-80 backdrop-blur-md transition-opacity group-hover:opacity-100">
                       <Maximize2 className="h-3 w-3" />
-                      <span>View Fullscreen</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onNextPortrait}
-                      aria-label="Next portrait"
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#ead3b1]/30 bg-[#240c1a]/80 text-[#faf4f0] hover:border-[#ead3b1]"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
+                    </span>
+                  </button>
+                </div>
+
+                {/* Right / Bottom Page: Diary Quote + Lakshmi Footprints + Page Controls */}
+                <div className="relative flex flex-col items-center justify-between px-5 pt-2 pb-5 text-center sm:p-7 md:col-span-6 md:items-start md:text-left">
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span className="text-[10px] font-medium tracking-[0.22em] text-[#ead3b1] uppercase sm:tracking-[0.26em]">
+                      {currentPage.chapterBadge}
+                    </span>
+                    <span className="shrink-0 whitespace-nowrap font-script text-base text-[#f3c6cf]/85">
+                      Page {String(currentPage.pageNumber).padStart(2, "0")} /{" "}
+                      {DIARY_PAGES.length}
+                    </span>
                   </div>
-                </motion.div>
-              )}
 
-              {activeScene === 5 && currentBeat && (
-                <motion.div
-                  key={`hud-s6-${journeyBeatIdx}`}
-                  initial={{ opacity: 0, y: 18, filter: "blur(5px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
-                  transition={{ duration: 0.65, ease: EASE_CINEMATIC }}
-                  className="max-w-xl rounded-2xl border border-[#ead3b1]/20 bg-[#0b0309]/68 px-6 py-4 backdrop-blur-md"
-                >
-                  <h2 className="font-serif text-2xl font-light text-[#faf4f0] sm:text-3xl">
-                    {currentBeat.title}
-                  </h2>
-                  <p className="mt-1.5 font-serif text-base italic text-[#faf4f0]/90 sm:text-lg">
-                    &ldquo;{currentBeat.caption}&rdquo;
-                  </p>
-                  {currentBeat.whisper && (
-                    <p className="mt-1.5 font-script text-lg text-[#f3c6cf]">
-                      {currentBeat.whisper}
-                    </p>
-                  )}
-                  {currentBeat.date && (
-                    <p className="mt-1 text-[10px] tracking-[0.24em] text-[#ead3b1]/70 uppercase">
-                      {currentBeat.date}
-                    </p>
-                  )}
-                </motion.div>
-              )}
+                  <div className="my-3 flex flex-1 flex-col justify-center sm:my-5">
+                    {currentPage.subline && (
+                      <p className="mb-2 font-script text-lg text-[#f3c6cf] sm:text-xl">
+                        {currentPage.subline}
+                      </p>
+                    )}
 
-              {activeScene === 6 && (
-                <motion.div
-                  key="hud-s7-laxmi"
-                  initial={{ opacity: 0, y: 18, filter: "blur(5px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
-                  transition={{ duration: 0.7, ease: EASE_CINEMATIC }}
-                  className="max-w-xl rounded-2xl border border-[#ead3b1]/22 bg-[#0b0309]/68 px-6 py-4 backdrop-blur-md"
-                >
-                  <p className="font-serif text-lg leading-relaxed font-light italic text-[#faf4f0]/92 sm:text-2xl">
-                    &ldquo;{siteConfig.scene07.caption}&rdquo;
-                  </p>
-                  <p className="mt-1.5 font-script text-xl text-[#ead3b1]">
-                    {siteConfig.scene07.whisper}
-                  </p>
-                </motion.div>
-              )}
+                    <blockquote className="font-serif text-lg leading-relaxed font-light italic text-[#faf4f0] sm:text-2xl">
+                      &ldquo;{currentPage.quote}&rdquo;
+                    </blockquote>
 
-              {activeScene === 7 && (
-                <motion.div
-                  key="hud-s8"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.85, ease: EASE_CINEMATIC }}
-                  className="pointer-events-auto mb-2 flex max-w-2xl flex-col items-center rounded-3xl border border-[#ead3b1]/22 bg-[#0a0308]/72 px-6 py-5 backdrop-blur-md shadow-[0_24px_75px_rgba(0,0,0,0.65)] sm:px-9 sm:py-6"
-                >
-                  <h2 className="font-serif text-2xl leading-snug font-light text-[#faf4f0] sm:text-4xl">
-                    {siteConfig.scene08.primaryLine}
-                  </h2>
-                  <p className="mt-2 font-serif text-lg font-light italic text-[#f3c6cf] sm:text-xl">
-                    {siteConfig.scene08.secondaryLine}
-                  </p>
-                  <p className="mt-2 font-script text-xl text-[#ead3b1]">
-                    — {siteConfig.myName}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-                    <MagneticButton onClick={onReplay} className="px-6 py-2.5">
-                      <RotateCcw className="h-3.5 w-3.5 text-[#ead3b1]" />
-                      <span>{siteConfig.scene08.cta}</span>
-                    </MagneticButton>
+                    {currentPage.isFinale && (
+                      <div className="mt-3 flex items-center justify-center gap-2 md:justify-start">
+                        <span className="font-script text-xl text-[#ead3b1]">
+                          — {siteConfig.myName}
+                        </span>
+                      </div>
+                    )}
                   </div>
-                </motion.div>
-              )}
+
+                  {/* Bottom Row: Lakshmi Footprints Crest + Page Turn Buttons */}
+                  <div className="flex w-full items-center justify-between gap-3 border-t border-[#ead3b1]/12 pt-3">
+                    <div className="flex items-center gap-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/lakshmi-cursor.png"
+                        alt="Decorative Lakshmi Footprints"
+                        draggable={false}
+                        className="h-7 w-7 object-contain drop-shadow-[0_0_8px_rgba(234,211,177,0.75)]"
+                      />
+                      <span className="font-script text-sm text-[#ead3b1]/80">
+                        For Swarna
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onJumpToPage(Math.max(0, safeIdx - 1))}
+                        disabled={safeIdx === 0}
+                        aria-label="Previous diary page"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#ead3b1]/30 bg-[#240c1a]/80 text-[#faf4f0] transition-colors hover:border-[#ead3b1] disabled:cursor-not-allowed disabled:opacity-35"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </button>
+
+                      {currentPage.isFinale ? (
+                        <button
+                          type="button"
+                          onClick={onReplay}
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#ead3b1]/45 bg-[#2e1022]/90 px-3.5 py-1.5 text-[10px] tracking-[0.2em] text-[#faf4f0] uppercase hover:border-[#ead3b1]"
+                        >
+                          <RotateCcw className="h-3 w-3 text-[#ead3b1]" />
+                          <span>Replay</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onJumpToPage(
+                              Math.min(DIARY_PAGES.length - 1, safeIdx + 1)
+                            )
+                          }
+                          aria-label="Next diary page"
+                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#ead3b1]/30 bg-[#240c1a]/80 text-[#faf4f0] transition-colors hover:border-[#ead3b1]"
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </motion.article>
             </AnimatePresence>
           </div>
+
+          <p className="mt-2.5 text-[10px] tracking-[0.26em] text-[#ead3b1]/65 uppercase">
+            Scroll softly to turn each page • Tap photo to enlarge
+          </p>
         </div>
       )}
     </>

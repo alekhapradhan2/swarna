@@ -23,18 +23,18 @@ interface FootprintTrail {
 }
 
 const FLYING_MESSAGES = [
-  "How cute you are",
-  "How beautiful you are",
-  "Your smile is my whole world to me",
-  "You are my Laxmi ❤️",
-  "Simply radiant, Swarna",
-  "So effortlessly pretty",
-  "My favourite person",
-  "You make my heart smile",
-  "Pure magic",
+  "Your eyes capture my soul ❤️",
+  "You're my Lakshmi, my blessing",
+  "Even the moon envies your glow",
+  "My favourite place to get lost",
+  "You are my favourite prayer",
+  "Your smile is my whole world",
+  "Poetry in a quiet world ✨",
+  "God's most beautiful blessing 🌸",
+  "You are my whole world",
   "Precious beyond words",
   "Forever my favourite",
-  "Always glowing",
+  "My Lakshmi ❤️",
 ];
 
 const OFFSETS = [

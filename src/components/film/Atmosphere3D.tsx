@@ -291,10 +291,10 @@ export function Atmosphere3D({
     const spiralMat = spiralMatRef.current;
     const spiralGroup = spiralGroupRef.current;
     if (spiralMat && spiralGroup) {
-      // Visible during Scene 02 spiral universe (explosionBurst -> progress ~ 1.65)
-      const fadeIn = clamp(fs.explosionBurst, 0, 1);
-      const fadeOut = 1 - clamp((fs.progress - 1.15) / 0.6, 0, 1);
-      const targetOpacity = fadeIn * fadeOut * 0.65;
+      // Visible during Chapter 4 ("Poetry written in stars" spiral galaxy: progress 3.4 -> 4.6)
+      const fadeIn = clamp((fs.progress - 3.35) / 0.55, 0, 1);
+      const fadeOut = 1 - clamp((fs.progress - 4.45) / 0.45, 0, 1);
+      const targetOpacity = fadeIn * fadeOut * 0.72;
       spiralMat.opacity = lerp(spiralMat.opacity, targetOpacity, dt * 4);
       spiralGroup.visible = spiralMat.opacity > 0.01;
       if (!reducedMotion && spiralGroup.visible) {
@@ -305,9 +305,10 @@ export function Atmosphere3D({
     const milkyMat = milkyWayMatRef.current;
     const milkyGroup = milkyWayGroupRef.current;
     if (milkyMat && milkyGroup) {
-      const fadeIn = clamp((fs.progress - 4.3) / 0.6, 0, 1);
-      const fadeOut = 1 - clamp((fs.progress - 5.45) / 0.55, 0, 1);
-      milkyMat.opacity = lerp(milkyMat.opacity, fadeIn * fadeOut * 0.78, dt * 4);
+      // Visible during Chapter 2 ("My Lakshmi" lotus mandala glow: progress 1.4 -> 2.7)
+      const fadeIn = clamp((fs.progress - 1.35) / 0.55, 0, 1);
+      const fadeOut = 1 - clamp((fs.progress - 2.45) / 0.5, 0, 1);
+      milkyMat.opacity = lerp(milkyMat.opacity, fadeIn * fadeOut * 0.6, dt * 4);
       milkyGroup.visible = milkyMat.opacity > 0.01;
       if (!reducedMotion && milkyGroup.visible) {
         milkyGroup.rotation.z = Math.sin(t * 0.1) * 0.03;
@@ -317,7 +318,7 @@ export function Atmosphere3D({
     const mat = heartMatRef.current;
     const heartGroup = heartGroupRef.current;
     if (mat && heartGroup) {
-      const showHeart = clamp((fs.progress - 6.25) / 0.65, 0, 1);
+      const showHeart = clamp((fs.progress - 4.3) / 0.6, 0, 1);
       mat.opacity = lerp(mat.opacity, showHeart * 0.45, dt * 4);
       heartGroup.visible = mat.opacity > 0.01;
       if (!reducedMotion && heartGroup.visible) {

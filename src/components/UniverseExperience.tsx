@@ -5,8 +5,9 @@ import dynamic from "next/dynamic";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { FILM_SCENES, siteConfig } from "@/config/site";
-import { photos, shuffleGalaxyPhotos, type PhotoItem } from "@/config/photos";
+import { siteConfig } from "@/config/site";
+import { DIARY_PAGES } from "@/config/diaryPages";
+import { photos, type PhotoItem } from "@/config/photos";
 import type { FilmStateRef } from "@/components/film/PhotoPlane3D";
 import { FilmOverlayUI } from "@/components/film/FilmOverlayUI";
 import { PhotoViewer } from "@/components/gallery/PhotoViewer";
@@ -32,34 +33,17 @@ const UniverseFilmScene = dynamic(
   }
 );
 
-function buildCast(pool: PhotoItem[]): PhotoItem[] {
-  const lead: PhotoItem = {
-    id: "lead-smile",
-    src: siteConfig.scene01.leadImage,
-    alt: "Lead photograph of Swarna",
-    caption: "Your smile is my whole world to me.",
-    category: "favourites",
-    aspect: "tall",
-    position: { x: 0, y: 0, z: 0 },
-  };
-  // Include all photos from the gallery alongside the lead smile photo
-  const rest = pool.filter((p) => p.src !== lead.src);
-  return [lead, ...rest];
-}
-
 export function UniverseExperience() {
   const [entered, setEntered] = useState(false);
   const [introReady, setIntroReady] = useState(false);
   const [flashLight, setFlashLight] = useState(false);
-  const [activeScene, setActiveScene] = useState(0);
+  const [activePage, setActivePage] = useState(0);
+  const [pageDirection, setPageDirection] = useState(1);
   const [filmProgress, setFilmProgress] = useState(0);
-  const [spotlightIndex, setSpotlightIndex] = useState(0);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [viewerPhoto, setViewerPhoto] = useState<PhotoItem | null>(null);
-  const [castPhotos, setCastPhotos] = useState<PhotoItem[]>(() =>
-    buildCast(photos)
-  );
 
+  const prevPageRef = useRef(0);
   const filmStateRef = useRef<FilmStateRef>({
     progress: 0,
     introArrive: 0,
@@ -74,17 +58,17 @@ export function UniverseExperience() {
   const prefersReducedMotion = useReducedMotion();
   const mouseRef = useMousePosition(true);
 
-  const spotlightPhoto = useMemo(
-    () => castPhotos[spotlightIndex % castPhotos.length] ?? castPhotos[0],
-    [castPhotos, spotlightIndex]
-  );
-
   const hoveredPhoto = useMemo(
-    () => (hoveredIndex !== null ? castPhotos[hoveredIndex] ?? null : null),
-    [castPhotos, hoveredIndex]
+    () => (hoveredIndex !== null ? photos[hoveredIndex] ?? null : null),
+    [hoveredIndex]
   );
 
-  // Scene 01 entrance arrival GSAP timeline
+  const orderedDiaryPhotos = useMemo(
+    () => DIARY_PAGES.map((p) => p.photo),
+    []
+  );
+
+  // Opening cover portrait arrival timeline
   useEffect(() => {
     if (entered) return;
 
@@ -96,14 +80,14 @@ export function UniverseExperience() {
     if (!prefersReducedMotion) {
       tl.to(filmStateRef.current, {
         introArrive: 1,
-        duration: 2.4,
+        duration: 2.2,
         ease: "power2.out",
       });
     }
 
     const readyTimer = window.setTimeout(
       () => setIntroReady(true),
-      prefersReducedMotion ? 100 : 350
+      prefersReducedMotion ? 100 : 300
     );
 
     return () => {
@@ -112,7 +96,7 @@ export function UniverseExperience() {
     };
   }, [entered, prefersReducedMotion]);
 
-  // Lock page scroll until Enter is clicked
+  // Lock page scroll until Open Today's Diary is clicked
   useEffect(() => {
     document.body.style.overflow = entered ? "" : "hidden";
     return () => {
@@ -120,7 +104,9 @@ export function UniverseExperience() {
     };
   }, [entered]);
 
-  // Lenis + GSAP ScrollTrigger driving continuous 3D camera & photo progress (0..6)
+  const totalPages = DIARY_PAGES.length;
+
+  // Lenis + GSAP ScrollTrigger: scrolling continuously switches diary pages (0..23) & 3D backdrop (1..5)
   useEffect(() => {
     if (!entered || !scrollTrackRef.current) return;
 
@@ -131,7 +117,7 @@ export function UniverseExperience() {
 
     if (!prefersReducedMotion) {
       lenis = new Lenis({
-        duration: 1.35,
+        duration: 1.25,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
         touchMultiplier: 1.4,
@@ -148,22 +134,28 @@ export function UniverseExperience() {
 
     const ctx = gsap.context(() => {
       gsap.to(filmStateRef.current, {
-        progress: 7,
+        progress: 5,
         ease: "none",
         scrollTrigger: {
           trigger: scrollTrackRef.current,
           start: "top top",
           end: "bottom bottom",
-          scrub: prefersReducedMotion ? 0 : 0.85,
+          scrub: prefersReducedMotion ? 0 : 0.75,
           onUpdate: (self) => {
-            const p = self.progress * 7;
+            // Map scroll 0..1 smoothly to 3D choreography 1..5 and diary page 0..23
+            const p = 1 + self.progress * 4;
             filmStateRef.current.progress = p;
-            setFilmProgress(p);
-            const sceneIdx = Math.min(
-              FILM_SCENES.length - 1,
-              Math.max(0, Math.round(p))
+            setFilmProgress(self.progress);
+
+            const nextPage = Math.min(
+              totalPages - 1,
+              Math.max(0, Math.round(self.progress * (totalPages - 1)))
             );
-            setActiveScene(sceneIdx);
+            if (nextPage !== prevPageRef.current) {
+              setPageDirection(nextPage > prevPageRef.current ? 1 : -1);
+              prevPageRef.current = nextPage;
+              setActivePage(nextPage);
+            }
           },
         },
       });
@@ -175,38 +167,39 @@ export function UniverseExperience() {
       lenis?.destroy();
       lenisRef.current = null;
     };
-  }, [entered, prefersReducedMotion]);
+  }, [entered, prefersReducedMotion, totalPages]);
 
-  const jumpToScene = (sceneIndex: number) => {
-    const clamped = Math.min(FILM_SCENES.length - 1, Math.max(0, sceneIndex));
+  const jumpToPage = (pageIndex: number) => {
+    const clamped = Math.min(totalPages - 1, Math.max(0, pageIndex));
     const maxScroll =
       document.documentElement.scrollHeight - window.innerHeight;
-    const targetY = (clamped / 7) * Math.max(0, maxScroll);
+    const targetY = (clamped / (totalPages - 1)) * Math.max(0, maxScroll);
 
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(targetY, { duration: 1.4 });
+      lenisRef.current.scrollTo(targetY, { duration: 1.05 });
     } else {
       window.scrollTo({ top: targetY, behavior: "smooth" });
     }
   };
 
-  // Keyboard scene navigation (ArrowDown / ArrowUp / PageDown / PageUp)
+  // Keyboard page navigation (ArrowDown / ArrowRight / ArrowUp / ArrowLeft)
   useEffect(() => {
     if (!entered || viewerPhoto) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowDown" || e.key === "PageDown") {
         e.preventDefault();
-        jumpToScene(activeScene + 1);
+        jumpToPage(activePage + 1);
       } else if (e.key === "ArrowUp" || e.key === "PageUp") {
         e.preventDefault();
-        jumpToScene(activeScene - 1);
+        jumpToPage(activePage - 1);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [entered, activeScene, viewerPhoto]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entered, activePage, viewerPhoto]);
 
   const handleEnter = () => {
     musicRef.current?.startFromUserInteraction();
@@ -214,68 +207,58 @@ export function UniverseExperience() {
 
     gsap.to(filmStateRef.current, {
       explosionBurst: 1,
-      duration: prefersReducedMotion ? 0.2 : 1.55,
+      duration: prefersReducedMotion ? 0.2 : 1.4,
       ease: "power3.out",
     });
 
     window.setTimeout(() => {
+      prevPageRef.current = 0;
+      setActivePage(0);
+      setPageDirection(1);
+      filmStateRef.current.progress = 1;
       setEntered(true);
-      setActiveScene(1);
-      window.setTimeout(() => {
-        jumpToScene(1);
-      }, 90);
-    }, prefersReducedMotion ? 150 : 620);
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }, prefersReducedMotion ? 150 : 550);
 
     window.setTimeout(() => {
       setFlashLight(false);
-    }, 1450);
+    }, 1350);
   };
 
   const handleReplay = () => {
     lenisRef.current?.scrollTo(0, { immediate: true });
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    prevPageRef.current = 0;
     filmStateRef.current.progress = 0;
     filmStateRef.current.explosionBurst = 0;
     filmStateRef.current.introArrive = 0;
     setFilmProgress(0);
-    setActiveScene(0);
+    setActivePage(0);
     setIntroReady(false);
     setEntered(false);
   };
 
-  const handleShuffleCast = () => {
-    const shuffled = shuffleGalaxyPhotos(photos);
-    setCastPhotos(buildCast(shuffled));
-  };
-
   const handleSelectPhotoIn3D = (index: number) => {
-    setSpotlightIndex(index);
     if (!entered) return;
-    if (activeScene === 4) {
-      // Clicking spotlighted portrait opens full-res viewer
-      setViewerPhoto(castPhotos[index] ?? null);
-    } else {
-      // Otherwise bring chosen photo smoothly to Scene 05 Cinematic Portrait
-      jumpToScene(4);
-    }
+    setViewerPhoto(photos[index] ?? null);
   };
 
   return (
     <div className="relative min-h-screen w-full bg-[#070206] text-[#faf4f0]">
-      {/* Persistent Full-Screen 3D Film Canvas */}
+      {/* Persistent Full-Screen 3D Cosmic Background */}
       <div className="fixed inset-0 z-0">
         <WebGLErrorBoundary
           fallback={
             <div className="flex h-full w-full items-center justify-center bg-[#070206] px-6 text-center font-serif text-xl italic text-[#f3c6cf]">
-              A Universe Made Of You — crafted for {siteConfig.herName}.
+              Today&apos;s Diary — crafted exclusively for {siteConfig.herName}.
             </div>
           }
         >
           <UniverseFilmScene
-            castPhotos={castPhotos}
+            castPhotos={photos}
             filmStateRef={filmStateRef}
             mouseRef={mouseRef}
-            spotlightIndex={spotlightIndex}
+            spotlightIndex={0}
             isMobile={isMobile}
             isLowPower={isLowPower}
             reducedMotion={prefersReducedMotion}
@@ -295,44 +278,52 @@ export function UniverseExperience() {
         className="pointer-events-none fixed inset-0 z-10 bg-[radial-gradient(circle_at_center,transparent_45%,rgba(5,1,4,0.68)_100%)]"
       />
 
-      {/* Interactive Cursor, Glow, Particles, Petals, and Click Compliments */}
+      {/* Interactive Cursor, Glow, Particles, Petals, and Lakshmi Touch Trails */}
       <CursorGlow mouseRef={mouseRef} />
       <CustomCursor mouseRef={mouseRef} />
       <TouchSparkles />
       <ParticleSystem mouseRef={mouseRef} />
       {entered && <FloatingPetals />}
 
-      {/* Top Luminous Film Progress Bar */}
+      {/* Top Luminous Diary Progress Ribbon */}
       {entered && (
         <div
           aria-hidden="true"
           className="pointer-events-none fixed top-0 right-0 left-0 z-40 h-[2px] bg-[#faf4f0]/10"
         >
           <div
-            style={{ width: `${(filmProgress / 7) * 100}%` }}
+            style={{ width: `${filmProgress * 100}%` }}
             className="h-full bg-gradient-to-r from-[#d89aa7] via-[#ead3b1] to-[#f3c6cf] shadow-[0_0_12px_rgba(234,211,177,0.85)] transition-[width] duration-75"
           />
         </div>
       )}
 
-      {/* Minimal Scene Navigation Dots */}
+      {/* Minimal Chapter Quick-Jump Dots (Desktop) */}
       {entered && (
         <nav
-          aria-label="Film scenes"
-          className="fixed top-1/2 right-4 z-30 flex -translate-y-1/2 flex-col items-end gap-3 sm:right-6"
+          aria-label="Diary chapters"
+          className="fixed top-1/2 right-4 z-30 hidden -translate-y-1/2 flex-col items-end gap-3 sm:flex sm:right-6"
         >
-          {FILM_SCENES.map((scene) => {
-            const isCurrent = activeScene === scene.index;
+          {[
+            { label: "About Her Eyes", page: 0 },
+            { label: "My Lakshmi", page: 5 },
+            { label: "Deep Compliments", page: 10 },
+            { label: "Written In Stars", page: 15 },
+            { label: "My Favourite", page: 23 },
+          ].map((item) => {
+            const isCurrent =
+              DIARY_PAGES[activePage]?.chapterBadge ===
+                DIARY_PAGES[item.page]?.chapterBadge;
             return (
               <button
-                key={scene.id}
+                key={item.label}
                 type="button"
-                onClick={() => jumpToScene(scene.index)}
-                aria-label={`Jump to ${scene.title}`}
+                onClick={() => jumpToPage(item.page)}
+                aria-label={`Jump to ${item.label}`}
                 className="group flex cursor-pointer items-center gap-2.5 py-0.5 focus-visible:outline-2 focus-visible:outline-[#ead3b1]"
               >
                 <span className="hidden translate-x-2 text-[10px] tracking-[0.24em] text-[#ead3b1]/0 uppercase transition-all duration-300 group-hover:translate-x-0 group-hover:text-[#ead3b1]/85 lg:inline">
-                  {scene.title}
+                  {item.label}
                 </span>
                 <span
                   className={`rounded-full border transition-all duration-300 ${
@@ -347,48 +338,38 @@ export function UniverseExperience() {
         </nav>
       )}
 
-      {/* Editorial Scene Typography & Controls Overlay */}
+      {/* 3D Page-Flipping Diary Overlay */}
       <FilmOverlayUI
         entered={entered}
         introReady={introReady}
         flashLight={flashLight}
-        activeScene={activeScene}
-        filmProgress={filmProgress}
-        spotlightPhoto={spotlightPhoto}
+        activePage={activePage}
+        pageDirection={pageDirection}
         hoveredPhoto={hoveredPhoto}
         onEnter={handleEnter}
-        onShuffleCast={handleShuffleCast}
-        onPrevPortrait={() =>
-          setSpotlightIndex(
-            (i) => (i - 1 + castPhotos.length) % castPhotos.length
-          )
-        }
-        onNextPortrait={() =>
-          setSpotlightIndex((i) => (i + 1) % castPhotos.length)
-        }
-        onExpandPortrait={() => setViewerPhoto(spotlightPhoto)}
-        onJumpToScene={jumpToScene}
+        onJumpToPage={jumpToPage}
+        onOpenViewer={setViewerPhoto}
         onReplay={handleReplay}
       />
 
-      {/* Continuous Scroll Track (7 x 100vh cinematic stages) */}
+      {/* Scroll Track: 24 smooth page-turn checkpoints */}
       <div
         ref={scrollTrackRef}
         aria-hidden="true"
         className="pointer-events-none relative z-0 w-full"
       >
-        {FILM_SCENES.map((scene) => (
+        {DIARY_PAGES.map((page) => (
           <section
-            key={scene.id}
-            id={scene.id}
-            className="h-screen w-full"
+            key={page.pageNumber}
+            id={`diary-page-${page.pageNumber}`}
+            className="h-[55vh] w-full"
           />
         ))}
       </div>
 
       {/* Fullscreen High-Res Photo Viewer */}
       <PhotoViewer
-        photos={castPhotos}
+        photos={orderedDiaryPhotos}
         selectedPhoto={viewerPhoto}
         onClose={() => setViewerPhoto(null)}
         onSelect={setViewerPhoto}
