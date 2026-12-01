@@ -21,7 +21,8 @@ export function CustomCursor({ mouseRef }: CustomCursorProps) {
   );
   const [visible, setVisible] = useState(false);
 
-  const enabled = ready && hasFinePointer && !isTouch && !isMobile && !prefersReducedMotion;
+  const enabled =
+    ready && hasFinePointer && !isTouch && !isMobile && !prefersReducedMotion;
 
   useEffect(() => {
     if (!enabled) {
@@ -50,8 +51,8 @@ export function CustomCursor({ mouseRef }: CustomCursorProps) {
       const mouse = mouseRef.current;
       if (mouse && mouse.active) {
         setVisible((prev) => (prev ? prev : true));
-        dotX = lerp(dotX, mouse.x, 0.45);
-        dotY = lerp(dotY, mouse.y, 0.45);
+        dotX = lerp(dotX, mouse.x, 0.52);
+        dotY = lerp(dotY, mouse.y, 0.52);
         ringX = lerp(ringX, mouse.x, 0.16);
         ringY = lerp(ringY, mouse.y, 0.16);
 
@@ -87,23 +88,31 @@ export function CustomCursor({ mouseRef }: CustomCursorProps) {
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
-      {/* Smooth lagging champagne halo ring */}
+      {/* Smooth lagging golden-rose aura ring */}
       <div
         ref={outerRef}
         className={`fixed top-0 left-0 rounded-full border transition-[width,height,border-color,background-color] duration-300 ease-out ${
           cursorMode === "interactive"
-            ? "h-12 w-12 border-[#ead3b1]/80 bg-[#d89aa7]/14 shadow-[0_0_24px_rgba(234,211,177,0.3)]"
-            : "h-8 w-8 border-[#ead3b1]/45 bg-transparent"
+            ? "h-14 w-14 border-[#ead3b1]/80 bg-[#d89aa7]/16 shadow-[0_0_26px_rgba(234,211,177,0.38)]"
+            : "h-11 w-11 border-[#ead3b1]/35 bg-transparent"
         }`}
       />
 
-      {/* Crisp luminous center point */}
+      {/* Decorative Lakshmi Footprints cursor */}
       <div
         ref={innerRef}
-        className={`fixed top-0 left-0 rounded-full bg-[#faf4f0] shadow-[0_0_12px_rgba(247,231,206,0.9)] transition-[width,height] duration-200 ${
-          cursorMode === "interactive" ? "h-1.5 w-1.5" : "h-2 w-2"
+        className={`fixed top-0 left-0 transition-[width,height,transform] duration-200 ${
+          cursorMode === "interactive" ? "h-10 w-10" : "h-8 w-8"
         }`}
-      />
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/lakshmi-cursor.png"
+          alt=""
+          draggable={false}
+          className="h-full w-full object-contain drop-shadow-[0_0_10px_rgba(234,211,177,0.75)]"
+        />
+      </div>
     </div>
   );
 }
